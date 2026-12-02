@@ -1,0 +1,585 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amsthm,amssymb,array,booktabs,hyperref}
+\hypersetup{colorlinks=true,urlcolor=blue,linkcolor=black,citecolor=black}
+\emergencystretch=1.5em
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\scri}{\mathcal{I}^+}
+\newcommand{\hor}{\mathcal{H}^+}
+\newcommand{\vtag}{\textup{\texttt{[verified calculation]}}}
+\newcommand{\ctag}{\textup{\texttt{[consistent]}}}
+\newcommand{\mtag}{\textup{\texttt{[model-dependent / speculative]}}}
+
+\title{Dissipative Semigroups, Canonical EFT Energy Norms, and Duhamel Mismatch Bounds vs.\ Quasinormal Mode Pseudospectra}
+\author{Ronak Patel (Avon Labs)}
+\date{}
+\hypersetup{
+  pdfauthor={Ronak Patel (Avon Labs)},
+  pdftitle={Dissipative Semigroups, Canonical EFT Energy Norms, and Duhamel Mismatch Bounds vs. Quasinormal Mode Pseudospectra}
+}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Quasinormal mode (QNM) overtones of black holes exhibit pronounced spectral instability in hyperboloidal energy-norm pseudospectra, yet time-domain gravitational-wave ringdown waveforms remain remarkably stable under small potential or higher-derivative effective field theory (EFT) modifications, with waveform mismatch scaling quadratically as $\mathcal{M} = \mathcal{O}(\varepsilon^2)$. We resolve this contrast rigorously in a unified operator-theoretic framework for static spherically symmetric dimension-6 cubic-curvature EFT black holes (with nontrivial radial sound speed $c_s^2(\sigma) \neq 1$, metric shifts, and both axial and polar parity sectors) as well as bounded potential perturbations. First, pulling back the canonical $(1+1)$-dimensional action Noether current onto compactified minimal-gauge hyperboloidal slices yields the cross-term-free ($C_2 \equiv 0$) canonical EFT energy $E_{\mathrm{EFT}}$, obeying exact bulk conservation and boundary-only dissipation $\frac{d}{d\tau}E_{\mathrm{EFT}} = -(|\psi(\tau,0)|^2 + |\psi(\tau,1)|^2) \le 0$ (contrasted collegially with the covariant metric energy whose bulk rate retains an $\mathcal{O}(\varepsilon c_s')$ residual). We prove maximal dissipativity ($m$-dissipativity) of the hyperboloidal generator $L_\varepsilon = -i\mathcal{H}_\varepsilon$ via its isometric adjoint $L_\varepsilon^*$, establishing Lumer--Phillips contractivity $\|e^{-i\mathcal{H}_\varepsilon\tau}\|_{E_\varepsilon} \le 1$, exact Kreiss constant $\mathcal{K}(\mathcal{H}_\varepsilon) = 1$, and the sharp upper-half-plane (UHP) resolvent bound $\|R(\omega;\mathcal{H}_\varepsilon)\|_{E_\varepsilon} \le (\operatorname{Im}\omega)^{-1}$. Second, we prove a sharp two-tier coercivity theorem: the axial pointwise positivity threshold has the closed form $\varepsilon_{\mathrm{pt}}(\ell,-) = \frac{8(\ell(\ell+1)-3)}{65\ell(\ell+1)-21} \uparrow \frac{8}{65}$, while the Sturm--Liouville operator coercivity threshold pinches down from above to $\lim_{\ell\to\infty}\varepsilon_{\mathrm{coerc}}^{\mathrm{SL}}(\ell,-) = \frac{8}{65}$ (and polar positivity persists up to $\varepsilon_{\mathrm{pt}}(\ell,+) \in [1.1933, 1.9091]$). Third, we establish a sharp domain dichotomy: bounded potential bumps yield unconditional zero-regularity-loss Duhamel stability, fixed-metric sound-speed shifts preserve $\mathcal{D}(\mathcal{H}_\varepsilon) = \mathcal{D}(\mathcal{H}_0)$ with grid-free constants, and full metric-shifted dim-6 EFT perturbations are controlled without exponential growth via a universal Riemann-invariant factorization and verified linear matrix inequality (LMI) with $(c_+, c_-) = (0.21, 0.21)$ on $\varepsilon \in [0, 8/65]$ and $(0.16, 0.16)$ on $[0, 0.290595]$, together with a clean distinction between unconditional $\mathcal{O}(\varepsilon(T + T^{3/2}))$ bounds and linear-in-$T$ bounds under datum-dependent integrable energy decay (avoiding the Datko--Pazy obstruction on asymptotically flat spacetimes). Fourth, we prove a sharp $\scri$ trace dichotomy---unbounded strain trace $\phi(0)$ vs.\ exact norm-$1$ attained Bondi news trace $\psi(0)$---and a four-line constant-$1$ dissipative flux-trace inequality yielding non-asymptotic $\mathcal{O}(\varepsilon^2)$ mismatch bounds for Bondi news, Wirtinger--Poincar\'e strain, and a $T$-independent band-limited Plancherel corollary ($\mathcal{M}_{\mathrm{strain}}^{\mathrm{band}} = 0.2255 < 1$ at $\omega_{\min} = 0.20$ for axial $\varepsilon = 0.05$). Fifth, we construct an exact weak Chebyshev--Lobatto summation-by-parts (SBP) discretization ($\tilde{N} \ge 2N + 7$) inheriting discrete contractivity, $K_N = 1$, and UHP convergence while reproducing lower-half-plane (LHP) exponential divergence driven by finite-regularity horizon modes ($\beta_2(\omega) = 32i\omega/(8+\varepsilon)$). All $41$ symbolic and high-precision numerical checks in \texttt{verify.py} pass with zero skipped assertions.
+\end{abstract}
+
+\section{Introduction, Locked Conventions, and Main Results}\label{sec:intro}
+
+Hyperboloidal foliations have transformed black-hole perturbation theory by encoding outgoing radiation at future null infinity ($\scri$) and ingoing absorption at the future event horizon ($\hor$) directly into the geometry of compactified spatial slices \cite{War13,JMS20,GJ21}. In this setting, the first-order time-evolution generator $\mathcal{H}_\varepsilon$ is intrinsically non-normal, and its energy-norm pseudospectrum $\sigma_\epsilon(\mathcal{H}_\varepsilon)$ opens into sweeping contours across the lower half-plane (LHP), signalling extreme sensitivity of high-overtone QNM frequencies to tiny perturbations \cite{JMS20,GJ21,Jar22,DBM23,CW24,CCCGWZ25,CJWZ25,ZJWC25,ZGC26,WZJLXC26}. Yet direct time-domain evolutions of perturbed black holes---both for localized potential bumps \cite{YMYBS24,MKFBC26} and for dimension-6 cubic-curvature EFT black holes with modified radial sound speed $c_s^2(\sigma) \neq 1$ \cite{CJWZ25}---consistently exhibit stable ringdown waveforms with quadratic mismatch scaling $\mathcal{M}[h_0, h_\varepsilon] = \mathcal{O}(\varepsilon^2)$ even while overtones migrate by tens of percent and axial--polar isospectrality breaks by $> 5\%$.
+
+Four structural mathematical questions have remained open across the hyperboloidal pseudospectrum and ringdown literature:
+\begin{enumerate}
+\item \emph{Exact energy dissipation and $m$-dissipativity for $c_s^2(\sigma) \neq 1$ EFT black holes.} While Carballo and Withers \cite{CW24} established energy contractivity $\|e^{-i\mathcal{H}\tau}\|_E \le 1$ and the UHP resolvent bound $\|R(\omega;\mathcal{H})\|_E \le (\operatorname{Im}\omega)^{-1}$ for General Relativity ($c_s^2 \equiv 1$), Cao, Ji, Wu, and Zhou \cite{CJWZ25} constructed a velocity-dependent energy functional $\tilde{E}$ with nonzero cross term $C_2 \neq 0$ from the covariant stress tensor of an effective $(1+1)$-dimensional metric $\tilde{g}_{ab} = \operatorname{diag}(-c_s^2, 1)$ (\cite[Eqs.~(6.12)--(6.13)]{CJWZ25}). Because $\sqrt{-\tilde{g}}\tilde{g}^{ab}$ is conformally invariant in $1+1$ dimensions, the covariant d'Alembertian differs from the canonical master wave equation by $+\frac{c_s'}{c_s}\partial_{r_\star}\phi$, leaving an $\mathcal{O}(\varepsilon c_s')$ bulk residual in $\frac{d}{d\tau}\tilde{E}$. Establishing exact Lumer--Phillips contractivity for $c_s^2(\sigma) \neq 1$ therefore requires identifying the exact canonical action energy ($C_2 \equiv 0$) and proving $m$-dissipativity and sharp coercivity thresholds across both axial and polar EFT sectors.
+\item \emph{Continuum Duhamel stability and domain mismatch under metric shifts.} In \cite{WZJLXC26}, Wu et al.\ analyzed structured potential perturbations ($\delta V$ on fixed GR background, $c_s^2 = 1$) in a finite-dimensional Hilbert--Schmidt norm on a Chebyshev grid of size $N_c$, proving a grid-dependent factor $\sqrt{N_c}$ between structured spectral and Hilbert--Schmidt distances (\cite[Eq.~(3.23)]{WZJLXC26}). Extending time-domain stability to continuum, grid-free bounds---and handling full metric-shifted dim-6 EFT perturbations where surface gravity changes by $\kappa_\varepsilon/\kappa_0 = 1 + \frac{1}{8}\varepsilon$ so raw energy domains differ, $\mathcal{D}(\mathcal{H}_\varepsilon) \neq \mathcal{D}(\mathcal{H}_0)$---requires explicit Riemann-invariant regularity control at both degenerate endpoints $\sigma \in \{0, 1\}$.
+\item \emph{Degenerate $\scri$ trace control and non-asymptotic $\mathcal{O}(\varepsilon^2)$ mismatch bounds.} Because the spatial diffusion weight $p_\varepsilon(\sigma) \sim c_{0,\varepsilon}\sigma^2$ degenerates quadratically at $\scri$ ($\sigma = 0$), pointwise evaluation of the gravitational-wave strain $h(\tau) = \phi(\tau, 0)$ is unbounded in the energy and graph norms. Proving non-asymptotic $\mathcal{O}(\varepsilon^2)$ waveform mismatch bounds for both Bondi news $\dot{h}$ and strain $h$ without heuristic Taylor expansions or QNM completeness requires bypassing the singular spatial trace on $\phi$ directly through the dissipative boundary flux.
+\item \emph{Exact discrete SBP contractivity and UHP-vs-LHP resolvent asymmetry.} Extending the double-grid Clenshaw--Curtis Gram matrix of \cite[App.~C]{CW24} to degree-$8$ EFT polynomial coefficients requires an exact weak summation-by-parts (SBP) operator preserving $\mathbf{G}_\varepsilon\mathbf{L}_\varepsilon + \mathbf{L}_\varepsilon^T\mathbf{G}_\varepsilon = \operatorname{diag}_{\mathrm{bdry}}(-1, -1)$ identically, while clarifying the exact $\omega$-dependent Frobenius regularity of continuum LHP horizon modes relative to Warnick's $H^k$ framework \cite{War13}.
+\end{enumerate}
+
+We resolve all four questions within a strictly classical, purely linear PDE and operator-theoretic framework. Throughout the manuscript, every mathematical statement carries an explicit epistemic tag: \vtag{} for exact analytical derivations cross-checked symbolically in \texttt{SymPy} and numerically in \texttt{mpmath}/\texttt{SciPy} inside \texttt{verify.py}; \ctag{} for statements relying on established PDE decay properties (such as datum-dependent Price-tail integrability) or qualitative consistency with external literature; and \mtag{} for physical UV/quantum context motivating the dim-6 EFT coupling $\varepsilon = g l^4 / M^4$.
+
+\subsection{Locked Conventions and Dimension-6 EFT Hyperboloidal System}\label{subsec:conventions}
+
+We work in geometric units $G = c = M = 1$ (restoring $[M, L, T]$ dimensions explicitly in \texttt{verify.py}, \texttt{M1}) with compactified hyperboloidal coordinate $\sigma = r_{\mathrm{h}}/r \in [0, 1]$, where $\sigma = 0$ is $\scri$ and $\sigma = 1$ is $\hor$, matching \cite[Secs.~II--III]{CJWZ25} and rescaling \cite[\S 5]{CW24} ($r_H = 1$) by $\tau_{\mathrm{ours}} = 2\tau_{\mathrm{CW}}$, $\omega_{\mathrm{ours}} = \frac{1}{2}\omega_{\mathrm{CW}}$, $p_{\mathrm{ours}} = \frac{1}{2}p_{\mathrm{CW}}$, $w_{\mathrm{ours}} = 2w_{\mathrm{CW}}$, $q_{\mathrm{ours}} = \frac{1}{2}q_{\mathrm{CW}}$. For each angular harmonic $\ell \ge 2$ and parity $s \in \{+, -\}$ (polar $+$, axial $-$), the EFT master perturbation equation \cite[Eq.~(2.13)]{CJWZ25} is
+\begin{equation}\label{eq:master-wave}
+  \left[-\frac{1}{c_s^2(r_\star)}\partial_t^2 + \partial_{r_\star}^2 - V_\ell^{(\pm)}(r_\star)\right]\phi = 0, \qquad \frac{dr_\star}{dr} = \frac{1}{A(r)B(r)}.
+\end{equation}
+Under minimal-gauge compactified hyperboloidal coordinates $t = \tau - h(\sigma)$, $r = r_{\mathrm{h}}/\sigma$ \cite[Eqs.~(3.1)--(3.8)]{CJWZ25}, setting $u(\tau,\sigma) = (\phi, \psi)^T$ with $\psi := \partial_\tau\phi$ converts \eqref{eq:master-wave} into the first-order Cauchy problem
+\begin{equation}\label{eq:first-order}
+  \partial_\tau u = L_\varepsilon u \;\Longleftrightarrow\; i\partial_\tau u = \mathcal{H}_\varepsilon u, \qquad
+  \mathcal{H}_\varepsilon := i L_\varepsilon, \qquad
+  L_\varepsilon := \begin{pmatrix} 0 & 1 \\ L_{1,\varepsilon} & L_{2,\varepsilon} \end{pmatrix},
+\end{equation}
+with differential blocks
+\begin{equation}\label{eq:L1L2}
+  L_{1,\varepsilon}\phi := \frac{1}{\tilde{w}_\varepsilon}\Big[\partial_\sigma(p_\varepsilon\partial_\sigma\phi) - q_\varepsilon^{(\pm)}\phi\Big], \qquad
+  L_{2,\varepsilon}\psi := \frac{1}{\tilde{w}_\varepsilon}\Big[2\gamma_\varepsilon\partial_\sigma\psi + \gamma_\varepsilon'\psi\Big].
+\end{equation}
+With the Fourier convention $u(\tau,\sigma) = e^{-i\omega\tau}\hat{u}(\sigma)$ (matching \cite[Eqs.~(2.11), (2.14)]{CW24} and related to \cite[Eq.~(4.1)]{CJWZ25} by $\omega = \overline{\omega_{\mathrm{CJWZ}}}$), damped QNMs lie in the open LHP $\operatorname{Im}\omega < 0$ and the resolvent $R(\omega;\mathcal{H}_\varepsilon) := (\mathcal{H}_\varepsilon - \omega I)^{-1}$ is bounded in the open UHP $\operatorname{Im}\omega > 0$.
+
+For the dimension-6 cubic-curvature EFT black hole \cite[Eqs.~(2.7)--(2.18), (3.8)--(3.11), App.~B Eqs.~(A1)--(A4)]{CJWZ25}, with $r_{\mathrm{h}} = 2(1 - \frac{5}{16}\varepsilon)$, the $\mathcal{O}(\varepsilon)$ hyperboloidal coefficients are \vtag{}
+\begin{align}
+  p_\varepsilon(\sigma) &= \frac{1}{2}\sigma^2(1-\sigma) - \frac{\varepsilon}{32}\sigma^2\big(22\sigma^7 - 27\sigma^6 + 10\sigma - 5\big), \label{eq:p-eps}\\
+  \gamma_\varepsilon(\sigma) &= 1 - 2\sigma^2 + \frac{\varepsilon}{16}\big(-44\sigma^8 + 10\sigma^7 + 32\sigma^6 + 5\sigma^5 + 5\sigma^4 + 5\sigma^3 - 13\sigma^2\big), \label{eq:gamma-eps}\\
+  c_s^{-2}(\sigma) &= 1 - 9\varepsilon(\sigma^6 - \sigma^5), \qquad
+  \tilde{w}_\varepsilon(\sigma) := \frac{c_s^{-2}(\sigma) - \gamma_\varepsilon(\sigma)^2}{p_\varepsilon(\sigma)}, \qquad
+  q_\varepsilon^{(\pm)}(\sigma) := \frac{V_\ell^{(\pm)}(\sigma)}{p_\varepsilon(\sigma)}. \label{eq:w-q-eps}
+\end{align}
+At both endpoints $\sigma \in \{0, 1\}$, these satisfy identically
+\begin{equation}\label{eq:endpoints}
+  p_\varepsilon(0) = p_\varepsilon(1) = 0, \qquad \gamma_\varepsilon(0) = +1, \qquad \gamma_\varepsilon(1) = -1, \qquad c_s^{-2}(0) = c_s^{-2}(1) = 1,
+\end{equation}
+with removable $0/0$ limits $\tilde{w}_\varepsilon(0) = \frac{128 + 52\varepsilon}{16 + 5\varepsilon} = 8 + \frac{3}{4}\varepsilon + \mathcal{O}(\varepsilon^2)$ and $\tilde{w}_\varepsilon(1) = \frac{128(1 + 2\varepsilon)}{8 + \varepsilon} = 16 + 30\varepsilon + \mathcal{O}(\varepsilon^2)$ (reducing to $w_0(1) = 16$ at $\varepsilon = 0$; see Appendix~\ref{app:comparisons} for a collegial comparison with the expression printed after \cite[Eq.~(3.11)]{CJWZ25}). Its $\mathcal{O}(\varepsilon)$ truncation
+\begin{equation}\label{eq:w-lin}
+  \tilde{w}_{\varepsilon,\mathrm{lin}}(\sigma) = 8(1+\sigma) + \frac{\varepsilon}{4}\big(44\sigma^7 + 34\sigma^6 - 20\sigma^5 - 20\sigma^4 + 74\sigma^3 - 3\sigma^2 + 8\sigma + 3\big)
+\end{equation}
+and the exact rational weight $\tilde{w}_\varepsilon$ are both smooth and strictly positive on $[0, 1]$ for all $\varepsilon \ge 0$; every functional-analytic theorem below holds for general smooth coefficients obeying \eqref{eq:endpoints} and applies equally to both. At $\scri$ ($\sigma = 0$), the gravitational-wave strain is $h_\varepsilon(\tau) := \phi_\varepsilon(\tau, 0)$ and the Bondi news (strain rate) is $\dot{h}_\varepsilon(\tau) := \psi_\varepsilon(\tau, 0)$.
+
+\subsection{Status and Limitations}\label{subsec:status-limitations}
+
+\begin{enumerate}
+\item \emph{Symbolic and numerical verification scope:} All algebraic identities, coercivity thresholds, LMI determinants, Frobenius ODE integrations, multi-resolution SBP evolutions, and resolvent convergence sweeps are verified deterministically in \texttt{verify.py} (\texttt{SymPy}, $55$-digit \texttt{mpmath}, and \texttt{SciPy}; $41 / 41$ checks passed, $0$ failures, $0$ skipped assertions; Table~\ref{tab:verify-summary}).
+\item \emph{Pre-review status and external convention comparisons:} This manuscript is a pre-review technical report and \textbf{has not been peer reviewed}; all external primary-source comparisons (Appendix~\ref{app:comparisons}) reflect evaluations under our locked conventions (\S\ref{subsec:conventions}) and are flagged collegially for the respective authors' confirmation.
+\item \emph{Physical and EFT regime boundaries:} All theorems are strictly classical linear PDE and operator-theoretic results; the UV/quantum interpretation of $\varepsilon = g l^4 / M^4$ enters only as \mtag{} physical context. Our explicit dim-6 EFT thresholds rest on the $\mathcal{O}(\varepsilon)$-linearized vacuum-background ($\delta R_{\mu\nu} = 0$) cubic-curvature static Schwarzschild sector ($\varepsilon < \frac{8}{123}$ for $\ell = 2$ pointwise positivity, $\varepsilon < \frac{8}{65}$ for all-$\ell$ uniform coercivity, and $\varepsilon < 0.290595$ for $\ell = 2$ axial Sturm--Liouville coercivity). On asymptotically flat backgrounds, the linear-in-$T$ upgrade of Theorem~\ref{thm:duhamel-eft}(ii)(2) relies on datum-dependent Price-tail integrable energy decay (\ctag), whereas the polynomial $\mathcal{O}(\varepsilon(T + T^{3/2}))$ bound holds unconditionally without any decay assumption. Extending these semigroup bounds to spinning Kerr backgrounds ($a \neq 0$, where ergoregion superradiance breaks static energy positivity \cite{CCCGWZ25,ZGC26}) and nonlinear merger dynamics remains open future work.
+\end{enumerate}
+
+\section{Canonical EFT Energy, \texorpdfstring{$m$}{m}-Dissipativity, and Sharp Coercivity}\label{sec:pillar1}
+
+\subsection{Canonical Action Energy vs.\ Covariant Metric Energy}
+
+\begin{lemma}[Canonical Noether Pullback and Exact Bulk Conservation \vtag]\label{lem:canonical-energy}
+Equation~\eqref{eq:master-wave} is the exact Euler--Lagrange equation of the canonical $(1+1)$-dimensional action
+\begin{equation}\label{eq:S-can}
+  S_{\mathrm{can}}[\phi] = \frac{1}{2}\int dt\,dr_\star\left[\frac{1}{c_s^2(r_\star)}|\partial_t\phi|^2 - |\partial_{r_\star}\phi|^2 - V_\ell^{(\pm)}(r_\star)|\phi|^2\right].
+\end{equation}
+Pulling back the closed time-translation Noether $1$-form $\alpha_{\mathrm{can}} := \mathcal{E}_{\mathrm{can}}\,dr_\star - \mathcal{F}_{\mathrm{can}}\,dt$ (with $\mathcal{E}_{\mathrm{can}} = \frac{1}{2}[c_s^{-2}|\partial_t\phi|^2 + |\partial_{r_\star}\phi|^2 + V|\phi|^2]$, $\mathcal{F}_{\mathrm{can}} = -\operatorname{Re}(\partial_t\bar\phi\,\partial_{r_\star}\phi)$) onto a constant-$\tau$ hyperboloidal slice $\Sigma_\tau$ yields the cross-term-free ($C_2 \equiv 0$) canonical EFT energy
+\begin{equation}\label{eq:E-EFT}
+  E_{\mathrm{EFT}}[\phi, \psi] := \frac{1}{2}\int_0^1 d\sigma\,\Big[\tilde{w}_\varepsilon(\sigma)|\psi|^2 + p_\varepsilon(\sigma)|\partial_\sigma\phi|^2 + q_\varepsilon^{(\pm)}(\sigma)|\phi|^2\Big],
+\end{equation}
+whose density $e_{\mathrm{can}} := \frac{1}{2}(\tilde{w}_\varepsilon|\psi|^2 + p_\varepsilon|\partial_\sigma\phi|^2 + q_\varepsilon|\phi|^2)$ obeys the exact bulk conservation law
+\begin{equation}\label{eq:bulk-cons}
+  \partial_\tau e_{\mathrm{can}} - \partial_\sigma J_{\mathrm{can}} = 0, \qquad J_{\mathrm{can}} := \operatorname{Re}(p_\varepsilon\bar\psi\,\partial_\sigma\phi) + \gamma_\varepsilon|\psi|^2,
+\end{equation}
+on every smooth solution of \eqref{eq:first-order}--\eqref{eq:L1L2}. Integrating \eqref{eq:bulk-cons} over $[0,1]$ using \eqref{eq:endpoints} yields exact boundary-only dissipation:
+\begin{equation}\label{eq:bdry-diss}
+  \frac{d}{d\tau}E_{\mathrm{EFT}}[u(\tau)] = \big[J_{\mathrm{can}}\big]_0^1 = -\Big(|\psi(\tau, 0)|^2 + |\psi(\tau, 1)|^2\Big) \le 0.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Along $\Sigma_\tau$, $dt = -\frac{\gamma_\varepsilon}{p_\varepsilon}\,d\sigma$, $dr_\star = -\frac{1}{p_\varepsilon}\,d\sigma$, $\partial_t\phi = \psi$, and $\partial_{r_\star}\phi = -(p_\varepsilon\partial_\sigma\phi + \gamma_\varepsilon\psi)$. Substituting into $(-\alpha_{\mathrm{can}})|_{\Sigma_\tau} = p_\varepsilon^{-1}(\mathcal{E}_{\mathrm{can}} - \gamma_\varepsilon\mathcal{F}_{\mathrm{can}})\,d\sigma$ cancels the cross term $\pm\gamma_\varepsilon p_\varepsilon\operatorname{Re}(\bar\psi\partial_\sigma\phi)$ identically, yielding \eqref{eq:E-EFT}. Direct differentiation using \eqref{eq:first-order}--\eqref{eq:L1L2} (\texttt{verify.py}, \texttt{M1 :: canonical\_\allowbreak energy\_\allowbreak bulk\_\allowbreak conservation\_\allowbreak exact}) gives $\partial_\tau e_{\mathrm{can}} = \partial_\sigma[\operatorname{Re}(p_\varepsilon\bar\psi\partial_\sigma\phi) + \gamma_\varepsilon|\psi|^2]$, proving \eqref{eq:bulk-cons}--\eqref{eq:bdry-diss}.
+\end{proof}
+
+\begin{remark}[Collegial Comparison with {\cite[Eqs.~(6.12)--(6.13)]{CJWZ25}} \vtag]\label{rem:covariant-compare}
+In our notation ($g' = -1/p_\varepsilon$, $h' = \gamma_\varepsilon/p_\varepsilon$, $V = p_\varepsilon q_\varepsilon$), the covariant metric energy $\tilde{E} = \int_0^1 d\sigma\,[C_1|\psi|^2 + 2C_2\operatorname{Re}(\bar\psi\partial_\sigma\phi) + C_3|\partial_\sigma\phi|^2 + C_4|\phi|^2]$ of \cite[Eqs.~(6.12)--(6.13)]{CJWZ25} simplifies identically to $C_1 = \frac{(c_s^2 - 2)\gamma_\varepsilon^2 + 1}{2p_\varepsilon}$, $C_2 = \frac{(c_s^2 - 1)\gamma_\varepsilon}{2}$, $C_3 = \frac{c_s^2 p_\varepsilon}{2}$, $C_4 = \frac{c_s^2 q_\varepsilon}{2}$, obeying $e_{\mathrm{cov}} - c_s^2 e_{\mathrm{can}} = \frac{(c_s^2 - 1)\gamma_\varepsilon}{p_\varepsilon}\operatorname{Re}[\bar\psi(\gamma_\varepsilon\psi + p_\varepsilon\partial_\sigma\phi)]$. While $\tilde{E}$ defines a valid $\mathcal{O}(\varepsilon)$-equivalent norm for pseudospectrum contours, its time derivative along \eqref{eq:master-wave} retains an $\mathcal{O}(\varepsilon c_s')$ bulk residual on compactly supported interior test states with zero boundary flux (at $\ell = 2$ axial, $\varepsilon = 0.05$, $(\frac{d}{d\tau}\tilde{E})/\tilde{E} = +2.331 \times 10^{-3}$ for $\sin^4(\pi\sigma)$ and $+3.381 \times 10^{-3}$ for an interior Gaussian bump vs.\ $\le 1.4 \times 10^{-15}$ for $E_{\mathrm{EFT}}$; \texttt{verify.py}, \texttt{M1}). Exact Lumer--Phillips contractivity thus singles out $C_2 \equiv 0$; under our conventions we obtain \eqref{eq:E-EFT}--\eqref{eq:bdry-diss}, and we flag this distinction collegially for the authors' confirmation.
+\end{remark}
+
+\subsection{Maximal Dissipativity and Lumer--Phillips Contractivity}
+
+Fix smooth coefficients $(p_\varepsilon, \gamma_\varepsilon, \tilde{w}_\varepsilon, q_\varepsilon)$ satisfying:
+\textbf{(H1)} $p_\varepsilon \in C^\infty([0,1])$, $p_\varepsilon > 0$ on $(0,1)$, $p_\varepsilon(0) = p_\varepsilon(1) = 0$, $p_\varepsilon''(0) = 2c_0 > 0$, $p_\varepsilon'(1) = -c_1 < 0$;
+\textbf{(H2)} $\gamma_\varepsilon \in C^\infty([0,1])$, $\gamma_\varepsilon(0) = +1$, $\gamma_\varepsilon(1) = -1$, $\tilde{w}_\varepsilon \in C^\infty([0,1])$, $\tilde{w}_\varepsilon \ge w_{\min} > 0$;
+\textbf{(H3)} Sturm--Liouville coercivity: there exists $c_{\mathrm{coerc}} > 0$ such that
+\begin{equation}\label{eq:H3}
+  Q_\varepsilon[\phi] := \frac{1}{2}\int_0^1 \big(p_\varepsilon|\phi'|^2 + q_\varepsilon|\phi|^2\big)\,d\sigma \ge c_{\mathrm{coerc}}\int_0^1 \big(p_\varepsilon|\phi'|^2 + |\phi|^2\big)\,d\sigma \qquad \forall \phi \in C^\infty([0,1]).
+\end{equation}
+Let $H^1_{p_\varepsilon, q_\varepsilon}(0,1)$ be the completion of $C^\infty([0,1])$ under $\sqrt{Q_\varepsilon[\phi]}$, and define the canonical EFT energy Hilbert space $\mathcal{H}_{E_\varepsilon} := H^1_{p_\varepsilon, q_\varepsilon}(0,1) \times L^2_{\tilde{w}_\varepsilon}(0,1)$ with inner product $\langle u_1, u_2\rangle_{E_\varepsilon} := \frac{1}{2}\int_0^1 (\tilde{w}_\varepsilon\bar\psi_1\psi_2 + p_\varepsilon\bar\phi_1'\phi_2' + q_\varepsilon\bar\phi_1\phi_2)\,d\sigma$. By interior dilation $f_\lambda(\sigma) = f(\frac{1}{2} + \lambda(\sigma - \frac{1}{2}))$ and Cauchy--Schwarz, $C^\infty([0,1])$ is dense in $H^1_{p_\varepsilon, q_\varepsilon}(0,1)$ and every $f \in H^1_{p_\varepsilon, q_\varepsilon}(0,1)$ obeys
+\begin{equation}\label{eq:weighted-asymptotics}
+  \lim_{\sigma \to 0^+}\sqrt{\sigma}\,|f(\sigma)| = 0, \qquad
+  |f(\sigma)| = O\!\Big(\sqrt{|\ln(1-\sigma)|}\Big) \; (\sigma \to 1^-), \qquad
+  \liminf_{\sigma \to 0^+, 1^-} p_\varepsilon(\sigma)|f'(\sigma)| = 0.
+\end{equation}
+
+\begin{theorem}[Maximal Dissipativity, Exact Domain, and Contractivity \vtag]\label{thm:m-dissipative}
+Assume \textbf{(H1)}--\textbf{(H3)} and the Weyl limit-point condition $q_\varepsilon(0) > -\frac{1}{4}c_0$ (satisfied with $q_\varepsilon(0) \approx \frac{1}{2}\ell(\ell+1) \ge 3$ for all $\ell \ge 2$). Let $L_\varepsilon := \overline{L_{\varepsilon,0}}$ be the closure of \eqref{eq:first-order}--\eqref{eq:L1L2} from the dense core $C^\infty([0,1])^2$, and set $\mathcal{H}_\varepsilon := i L_\varepsilon$. Then:
+\begin{enumerate}
+\item \emph{$m$-Dissipativity and adjoint isometry:} The Hilbert-space adjoint $L_\varepsilon^*$ has exact domain $\mathcal{D}(L_\varepsilon^*) = \{(\chi,\eta) \in H^1_{p_\varepsilon,q_\varepsilon}(0,1)^2 : F := p_\varepsilon\chi' + 2\gamma_\varepsilon\eta \in H^1_0(0,1)\}$, action $L_\varepsilon^*(\chi,\eta)^T = (-\eta,\allowbreak\, \tilde{w}_\varepsilon^{-1}[-F' + q_\varepsilon\chi + \gamma_\varepsilon'\eta])^T$, and vanishes identically in real part: $2\operatorname{Re}\langle v, L_\varepsilon^* v\rangle_{E_\varepsilon} = 0$ for all $v \in \mathcal{D}(L_\varepsilon^*)$. Hence $L_\varepsilon$ is $m$-dissipative ($\operatorname{Ran}(I - L_\varepsilon) = \mathcal{H}_{E_\varepsilon}$).
+\item \emph{Exact maximal domain and continuous boundary traces:}
+\begin{equation}\label{eq:max-domain}
+  \mathcal{D}(\mathcal{H}_\varepsilon) = \mathcal{D}(L_\varepsilon) = \Big\{u = (\phi, \psi) \in H^1_{p_\varepsilon,q_\varepsilon}(0,1)^2 : G := p_\varepsilon\phi' + 2\gamma_\varepsilon\psi \in H^1(0,1)\Big\}.
+\end{equation}
+For every $u \in \mathcal{D}(\mathcal{H}_\varepsilon)$, the boundary traces $\Gamma_0(u) := \psi(0) = \frac{1}{2}G(0)$ and $\Gamma_1(u) := \psi(1) = -\frac{1}{2}G(1)$ exist as continuous functionals in the graph norm and satisfy
+\begin{equation}\label{eq:flux-identity}
+  2\operatorname{Im}\langle u, \mathcal{H}_\varepsilon u\rangle_{E_\varepsilon} = 2\operatorname{Re}\langle u, L_\varepsilon u\rangle_{E_\varepsilon} = -\Big(|\psi(0)|^2 + |\psi(1)|^2\Big) \le 0.
+\end{equation}
+\item \emph{Contraction semigroup, UHP resolvent bound, and Kreiss constant:} $L_\varepsilon = -i\mathcal{H}_\varepsilon$ generates a unique $C_0$-contraction semigroup $\{e^{-i\mathcal{H}_\varepsilon\tau}\}_{\tau \ge 0}$ on $\mathcal{H}_{E_\varepsilon}$, the open UHP lies in $\rho(\mathcal{H}_\varepsilon)$, and
+\begin{equation}\label{eq:uhp-resolvent}
+  \|e^{-i\mathcal{H}_\varepsilon\tau}\|_{E_\varepsilon} \le 1 \; (\tau \ge 0), \qquad
+  \|R(\omega;\mathcal{H}_\varepsilon)\|_{E_\varepsilon} \le \frac{1}{\operatorname{Im}\omega} \; (\operatorname{Im}\omega > 0), \qquad
+  \mathcal{K}(\mathcal{H}_\varepsilon) = 1.
+\end{equation}
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+By Lemma~\ref{lem:canonical-energy}, $L_{\varepsilon,0}$ is densely defined and dissipative, hence closable with $L_\varepsilon^* = L_{\varepsilon,0}^*$ \cite[Thm.~1.4.5]{Paz83}. For $v = (\chi,\eta) \in \mathcal{D}(L_{\varepsilon,0}^*)$ with $L_{\varepsilon,0}^* v = (g_1, g_2)^T$, testing $\langle L_{\varepsilon,0}u, v\rangle_{E_\varepsilon} = \langle u, g\rangle_{E_\varepsilon}$ with $\psi \equiv 0$ yields $\int_0^1 [-(p_\varepsilon\bar\phi')' + q_\varepsilon\bar\phi]z\,d\sigma = 0$ for $z := \eta + g_1 \in L^2(0,1)$ and all $\phi \in C^\infty([0,1])$. On $(0,1)$, $-(p_\varepsilon z')' + q_\varepsilon z = 0$; at $\sigma = 0$, $q_\varepsilon(0) > -\frac{1}{4}c_0$ places the equation in Weyl's limit-point case so $z$ selects the regular branch $\sigma^{\alpha_+}$; at $\sigma = 1$ (limit-circle, $z \sim A_1 + A_2\ln(1-\sigma)$), testing with $\phi$ supported near $1$ with $\phi(1) = 1$ forces $A_2 = 0$. Hence $z \in C^\infty([0,1])$ satisfies $2Q_\varepsilon[z] = 0$, so $z \equiv 0$ by \textbf{(H3)} and $g_1 = -\eta \in H^1_{p_\varepsilon,q_\varepsilon}(0,1)$. Next, testing with $\phi \equiv 0$ shows $F := p_\varepsilon\chi' + 2\gamma_\varepsilon\eta$ satisfies $F' = q_\varepsilon\chi + \gamma_\varepsilon'\eta - \tilde{w}_\varepsilon g_2 \in L^2(0,1)$, so $F \in H^1(0,1)$ and boundary integration by parts forces $F(0) = F(1) = 0$, i.e., $F \in H^1_0(0,1)$. Conversely, for any $v = (\chi,\eta) \in H^1_{p_\varepsilon,q_\varepsilon}(0,1)^2$ with $F \in H^1_0(0,1)$, integrating by parts on independent endpoint cutoffs $[\delta_1, 1-\delta_2] \subset (0,1)$ against any $u \in C^\infty([0,1])^2$ produces boundary terms $[p_\varepsilon\bar\phi'\eta + \bar\psi F]_{\delta_1}^{1-\delta_2} \to 0$ by \eqref{eq:weighted-asymptotics} and $F \in H^1_0(0,1)$, proving exact domain equality.
+
+For conservativity of $L_\varepsilon^*$, integrating on $[\delta_1, 1-\delta_2]$ yields (\texttt{verify.py}, \texttt{M1 :: thm1a\_\allowbreak adjoint\_\allowbreak identity\_\allowbreak and\_\allowbreak resolvent\_\allowbreak boundary\_\allowbreak positivity})
+\begin{equation}\label{eq:adj-ibp}
+  \operatorname{Re}\int_{\delta_1}^{1-\delta_2}\big(-p_\varepsilon\bar\chi'\eta' - \bar\eta F' + \gamma_\varepsilon'|\eta|^2\big)\,d\sigma = \Big[\gamma_\varepsilon|\eta|^2 - \operatorname{Re}(\bar\eta F)\Big]_{\delta_1}^{1-\delta_2}.
+\end{equation}
+Since $F \in H^1_0(0,1)$ obeys $|F(\sigma)| = o(\sqrt{\sigma})$ near $0$ and $o(\sqrt{1-\sigma})$ near $1$, \eqref{eq:weighted-asymptotics} gives $|\bar\eta F| \to 0$ at both endpoints. By \eqref{eq:adj-ibp}, $B(\sigma) := \gamma_\varepsilon|\eta|^2 - \operatorname{Re}(\bar\eta F)$ is absolutely continuous with derivative in $L^1(0,1)$, so both full endpoint limits exist. Selecting independent sequences $\delta_n, \tilde{\delta}_n \to 0^+$ with $p_\varepsilon(\delta_n)\chi'(\delta_n) \to 0$ and $p_\varepsilon(1-\tilde{\delta}_n)\chi'(1-\tilde{\delta}_n) \to 0$ via \eqref{eq:weighted-asymptotics} gives $\eta(\delta_n) \to 0$ and $\eta(1-\tilde{\delta}_n) \to 0$ from $2\gamma_\varepsilon\eta = F - p_\varepsilon\chi'$, upgrading by absolute continuity to full limits $\eta(0^+) = \eta(1^-) = 0$ and $2\operatorname{Re}\langle v, L_\varepsilon^* v\rangle_{E_\varepsilon} = 0$. By Lumer--Phillips (\cite[Cor.~1.4.4]{Paz83}), $L_\varepsilon$ is $m$-dissipative and \eqref{eq:uhp-resolvent} holds. Repeating the same independent-cutoff integration on $[\delta_1, 1-\delta_2]$ for $u \in \mathcal{D}_{\max}(L_\varepsilon)$ (the right-hand side of \eqref{eq:max-domain}) yields $2\operatorname{Re}\langle u, L_{\varepsilon,\max} u\rangle_{E_\varepsilon} = -\frac{1}{4}(|G(0)|^2 + |G(1)|^2) \le 0$. Since an $m$-dissipative operator admits no proper dissipative extension \cite[Thm.~1.4.3]{Paz83}, $L_\varepsilon = L_{\varepsilon,\max}$, and graph-norm closure upgrades subsequence limits to full continuous traces $\psi(0^+) = \frac{1}{2}G(0)$, $\psi(1^-) = -\frac{1}{2}G(1)$ obeying \eqref{eq:flux-identity}.
+\end{proof}
+
+\subsection{Sharp Two-Tier Coercivity Thresholds and Norm Equivalence}
+
+\begin{theorem}[Sharp Hyperbolicity, Two-Tier Coercivity, and Norm Equivalence \vtag]\label{thm:coercivity}
+For the $\mathcal{O}(\varepsilon)$-linearized dimension-6 EFT black hole \eqref{eq:p-eps}--\eqref{eq:w-lin} with $\varepsilon \ge 0$:
+\begin{enumerate}
+\item \emph{Background hyperbolicity:} $A(r_{\mathrm{h}}(\varepsilon)) > 0 \iff \varepsilon < \varepsilon_A \approx 0.316941$; $c_s^2(\sigma) > 0 \iff \varepsilon < \frac{5184}{3125} = 1.658880$ (at $\sigma = \frac{5}{6}$); $p_\varepsilon > 0$ on $(0,1) \iff \varepsilon < \varepsilon_p \approx 5.971631$; and $\tilde{w}_{\varepsilon,\mathrm{lin}} > 0$ on $[0,1]$ for all $\varepsilon \ge 0$ (and $\varepsilon > -\frac{8}{15}$ for $\varepsilon < 0$).
+\item \emph{Exact closed-form axial pointwise threshold:} Writing $L := \ell(\ell+1) \ge 6$, $\delta q^{(-)}(\sigma)/q_0^{(-)}(\sigma)$ attains its unique global minimum on $[0,1]$ at the horizon $\sigma = 1$ for every $\ell \ge 2$, yielding
+\begin{equation}\label{eq:eps-pt}
+  \varepsilon_{\mathrm{pt}}(\ell, -) = \frac{8\big(\ell(\ell+1) - 3\big)}{65\ell(\ell+1) - 21} \;\xrightarrow{\ell\to\infty}\; \frac{8}{65} \approx 0.123077, \qquad \varepsilon_{\mathrm{pt}}(2, -) = \frac{8}{123} \approx 0.065041.
+\end{equation}
+\item \emph{Sturm--Liouville pinch to $8/65$ and polar limit:} The exact operator coercivity threshold $\varepsilon_{\mathrm{coerc}}^{\mathrm{SL}}(\ell, -)$ where \textbf{(H3)} fails satisfies $\varepsilon_{\mathrm{pt}}(\ell, -) < \varepsilon_{\mathrm{coerc}}^{\mathrm{SL}}(\ell, -)$ and $\lim_{\ell\to\infty}\varepsilon_{\mathrm{coerc}}^{\mathrm{SL}}(\ell, -) = \frac{8}{65}$. In the polar $(+)$ sector, $q_{\varepsilon,\mathrm{lin}}^{(+)} > 0$ pointwise up to $\varepsilon_{\mathrm{pt}}(\ell, +) \ge 1.193302$ ($\ell = 2$), increasing to the exact $\ell \to \infty$ limit
+\begin{equation}\label{eq:polar-inf}
+  \lim_{\ell\to\infty}\frac{\delta q^{(+)}(\sigma)}{q_0^{(+)}(\sigma)} = \frac{5}{16}\big(81\sigma^6 - 72\sigma^5 + 1\big), \qquad
+  \varepsilon_{\mathrm{pt}}(\infty, +) = \frac{76527504}{40085155} \approx 1.909123 \;\;\Big(\sigma_{\mathrm{crit}} = \frac{20}{27}\Big).
+\end{equation}
+Hence $E_{\mathrm{EFT}}$ is strictly positive definite uniformly across all $\ell \ge 2$ and both parities on $0 \le \varepsilon < \frac{8}{65}$.
+\item \emph{Asymmetric and symmetric norm equivalence:} For $0 \le \varepsilon < \varepsilon_{\mathrm{pt}}(\ell, \pm)$,
+\begin{equation}\label{eq:norm-equiv}
+  \big(1 - \kappa_-^{(\pm)}(\ell)\,\varepsilon\big)E_0[u] \le E_{\mathrm{EFT}}[u] \le \big(1 + \kappa_+^{(\pm)}(\ell)\,\varepsilon\big)E_0[u] \qquad \forall u \in \mathcal{H}_{E_0},
+\end{equation}
+with
+\begin{align*}
+  \kappa_-^{(\pm)}(\ell) &:= \max\Big\{\max_{[0,1]}(-\rho_w),\; \max_{[0,1]}(-\rho_p),\; \max_{[0,1]}\!\big(-\delta q^{(\pm)}/q_0^{(\pm)}\big)\Big\}, \\
+  \kappa_+^{(\pm)}(\ell) &:= \max\Big\{\max_{[0,1]}\rho_w,\; \max_{[0,1]}\rho_p,\; \max_{[0,1]}\!\big(\delta q^{(\pm)}/q_0^{(\pm)}\big)\Big\}
+\end{align*}
+(Table~\ref{tab:thresholds}), and symmetric constant $\kappa_1^{(\pm)} := \max\{\kappa_-^{(\pm)}, \kappa_+^{(\pm)}\}$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+Part~1 follows from direct root-finding verified to $50$ digits in \texttt{verify.py} (\texttt{M1}). For Part~2, setting $u := L - 6 \ge 0$ gives the exact algebraic factorization (\texttt{verify.py}, \texttt{M1 :: axial\_\allowbreak pointwise\_\allowbreak threshold\_\allowbreak closed\_\allowbreak form\_\allowbreak and\_\allowbreak positivity\_\allowbreak proof})
+\[
+  \frac{\delta q^{(-)}(\sigma)}{q_0^{(-)}(\sigma)} - \frac{\delta q^{(-)}(1)}{q_0^{(-)}(1)} = \frac{(1-\sigma)\,\mathcal{P}(\sigma, u)}{16(u+3)(u+6-3\sigma)},
+\]
+where all $20$ monomial coefficients of $\mathcal{P}(\sigma, u)$ are strictly positive ($\mathcal{P}(\sigma,u) \ge 4518 > 0$), proving $\sigma = 1$ is the unique global minimizer for every $\ell \ge 2$ and establishing \eqref{eq:eps-pt}. For Part~3, strict positivity of $Q_{\varepsilon_{\mathrm{pt}}}^{(-)}$ gives $\varepsilon_{\mathrm{coerc}}^{\mathrm{SL}}(\ell,-) > \varepsilon_{\mathrm{pt}}(\ell,-)$. Conversely, for any $\varepsilon > \frac{8}{65}$, testing $Q_\varepsilon^{(-)}$ against the horizon boundary-layer trial function $\phi_K(\sigma) := \max\{0, 1 - K(1-\sigma)\}$ with $K = \sqrt{L}$ yields scale-invariant kinetic energy $\int_0^1 p_\varepsilon|\phi_K'|^2\,d\sigma \le \frac{1}{2}C_p$ while potential energy scales as $-\frac{65}{48}(\varepsilon - \frac{8}{65})\sqrt{L} + O(1) \to -\infty$, forcing $\limsup_{\ell\to\infty}\varepsilon_{\mathrm{coerc}}^{\mathrm{SL}}(\ell,-) \le \frac{8}{65}$. Taking $\ell \to \infty$ in $\delta q^{(+)}/q_0^{(+)}$ yields \eqref{eq:polar-inf} (unique interior minimum at $\sigma = \frac{20}{27}$, maximum $\frac{25}{8} = 3.125$ at $\sigma = 1$). Part~4 follows term by term from \eqref{eq:E-EFT}.
+\end{proof}
+
+\begin{table}[ht]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}rccccc@{}}
+\toprule
+$\ell$ & Axial $\varepsilon_{\mathrm{pt}}(\ell,-)$ & Axial $\varepsilon_{\mathrm{coerc}}^{\mathrm{SL}}(\ell,-)$ & Axial $(\kappa_-^{(-)}, \kappa_+^{(-)})$ & Polar $\varepsilon_{\mathrm{pt}}(\ell,+)$ & Polar $(\kappa_-^{(+)}, \kappa_+^{(+)})$ \\
+\midrule
+$2$ & $8/123 \approx 0.065041$ & $0.290595$ & $(15.375000,\; 2.361215)$ & $1.193302$ & $(0.838011,\; 5.966270)$ \\
+$3$ & $24/253 \approx 0.094862$ & $0.244513$ & $(10.541667,\; 1.875000)$ & $1.491727$ & $(0.670364,\; 4.448640)$ \\
+$4$ & $136/1279 \approx 0.106333$ & $0.217841$ & $(9.404412,\; 1.875000)$ & $1.643383$ & $(0.608501,\; 3.888282)$ \\
+$5$ & $72/643 \approx 0.111975$ & $0.200707$ & $(8.930556,\; 1.875000)$ & $1.726841$ & $(0.579092,\; 3.622876)$ \\
+$6$ & $104/903 \approx 0.115172$ & $0.188798$ & $(8.682692,\; 1.875000)$ & $1.776848$ & $(0.562794,\; 3.476034)$ \\
+$\infty$ & $8/65 \approx 0.123077$ & $\downarrow 8/65$ & $(65/8,\; 15/8)$ & $1.909123$ & $(0.523801,\; 3.125000)$ \\
+\bottomrule
+\end{tabular}
+\caption{Sharp two-tier coercivity thresholds and asymmetric energy-norm equivalence constants \eqref{eq:norm-equiv} across $\ell = 2, \dots, 6$ and $\ell \to \infty$ (\texttt{verify.py}, \texttt{M1}). At $\ell = 2$ axial, crossing $\varepsilon_{\mathrm{coerc}}^{\mathrm{SL}}(2,-) = 0.290595$ triggers an unstable UHP mode ($\max\operatorname{Im}\omega = +2.685 \times 10^{-3}$ at $\varepsilon = 0.295$; \texttt{M2 :: case5}).}
+\label{tab:thresholds}
+\end{table}
+
+\section{Duhamel Energy-Norm Stability and Domain Dichotomy}\label{sec:pillar2}
+
+Let $u_0(\tau) := e^{-i\mathcal{H}_0\tau}u(0)$ and $u_\varepsilon(\tau) := e^{-i\mathcal{H}_\varepsilon\tau}u(0)$ denote the GR and perturbed evolutions from shared initial data $u(0)$.
+
+\begin{theorem}[Unconditional Duhamel Stability for Bounded Potential Bumps \vtag]\label{thm:pot-bump}
+Consider $V_\varepsilon = V_0 + \varepsilon\,\delta V$ on the fixed GR background ($c_s^2 \equiv 1$, $\delta p = \delta\gamma = 0$, $\tilde{w}_\varepsilon \equiv w_0$) with $C_V := \|\delta q / \sqrt{w_0 q_0}\|_{L^\infty(0,1)} < \infty$ ($\delta q := \delta V / p_0$). Then $\|\mathcal{H}_\varepsilon - \mathcal{H}_0\|_{E_0 \to E_0} \le C_V\varepsilon$, $\mathcal{D}(\mathcal{H}_\varepsilon) = \mathcal{D}(\mathcal{H}_0)$, and for every $u(0) \in \mathcal{H}_{E_0}$ (zero regularity loss) and all $\tau \ge 0$:
+\begin{enumerate}
+\item if $\delta q \ge 0$, $\|u_\varepsilon(\tau) - u_0(\tau)\|_{E_0} \le C_V\varepsilon\tau\|u(0)\|_{E_0}$;
+\item if $(1 - \kappa_-\varepsilon)q_0 \le q_\varepsilon$ with $\kappa_-\varepsilon < 1$, $\|u_\varepsilon(\tau) - u_0(\tau)\|_{E_0} \le (1 - \kappa_-\varepsilon)^{-1/2} C_V\varepsilon\tau\|u(0)\|_{E_0}$;
+\item for arbitrary bounded $\delta q$ without coercivity, $\|u_\varepsilon(\tau) - u_0(\tau)\|_{E_0} \le (e^{C_V\varepsilon\tau} - 1)\|u(0)\|_{E_0}$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+Since $L_\varepsilon - L_0$ acts only in the second component as $-\varepsilon(\delta q/w_0)\phi$, we have $\|(L_\varepsilon - L_0)u\|_{E_0} \le C_V\varepsilon\|u\|_{E_0}$ and $\|(L_\varepsilon - L_0)u_0(s)\|_{E_\varepsilon} = \|(L_\varepsilon - L_0)u_0(s)\|_{E_0} \le C_V\varepsilon\|u(0)\|_{E_0}$. Substituting into Duhamel's formula $u_\varepsilon(\tau) - u_0(\tau) = \int_0^\tau e^{(\tau-s)L_\varepsilon}(L_\varepsilon - L_0)u_0(s)\,ds$ and applying Theorem~\ref{thm:m-dissipative} (or Dyson--Phillips in Case~3) yields all three bounds.
+\end{proof}
+
+We now establish the sharp domain dichotomy separating fixed-metric sound-speed shifts ($\delta p = 0$) from full metric-shifted dim-6 EFT black holes ($\delta p \neq 0$).
+
+\begin{lemma}[Operator-Difference Decomposition and Verified LMI \vtag]\label{lem:riemann-lmi}
+For the dim-6 EFT coefficients \eqref{eq:p-eps}--\eqref{eq:w-lin}, exact polynomial divisions yield smooth ratios $\rho_p(\sigma) := \delta p / p_0$ (with $\rho_p(0) = \frac{5}{16}$, $\rho_p(1) = \frac{1}{8}$), $\delta\gamma / p_0 \in C^\infty([0,1])$ (so $\delta\gamma = \mathcal{O}(p_0)$), and $\rho_w := \delta\tilde{w}/w_0 > 0$.
+\begin{enumerate}
+\item \emph{Exact operator difference:} Setting $\tilde{\rho}_p := \rho_p/(1 + \varepsilon\rho_p)$, every smooth $u = (\phi, \psi)$ obeys
+\begin{align}
+  \big((L_\varepsilon - L_0)u\big)_2 &= -\frac{\delta\tilde{w}}{w_0}(L_\varepsilon u)_2 + \frac{\varepsilon\tilde{\rho}_p}{w_0}\big(\tilde{w}_\varepsilon(L_\varepsilon u)_2 - \gamma_\varepsilon'\psi + q_\varepsilon\phi\big) \nonumber\\
+  &\quad + \frac{1}{w_0}\big(\varepsilon\tilde{\rho}_p' p_\varepsilon\phi' - \delta q\,\phi + 2\delta\gamma\,\psi' + \delta\gamma'\psi\big) - \frac{2\varepsilon\tilde{\rho}_p\gamma_\varepsilon}{w_0}\,\partial_\sigma\psi. \label{eq:op-diff}
+\end{align}
+Because $\rho_p(1) = \frac{1}{8} \neq 0$ (surface-gravity shift $\kappa_\varepsilon/\kappa_0 = 1 + \frac{1}{8}\varepsilon$) while $\delta\gamma(1) = 0$, $\mathcal{D}(\mathcal{H}_\varepsilon) \neq \mathcal{D}(\mathcal{H}_0)$ at the raw energy level, whereas every term in \eqref{eq:op-diff} except $-\frac{2\varepsilon\tilde{\rho}_p\gamma_\varepsilon}{w_0}\partial_\sigma\psi$ is bounded in $L^2_{w_0}$ by $C\varepsilon(\|u\|_{E_\varepsilon} + \|\mathcal{H}_\varepsilon u\|_{E_\varepsilon})$.
+\item \emph{Universal Riemann-invariant system and verified LMI:} Define $\Delta_\varepsilon := \gamma_\varepsilon^2 + p_\varepsilon\tilde{w}_\varepsilon > 0$ and $\lambda_\pm := (\gamma_\varepsilon \pm \sqrt{\Delta_\varepsilon})/\tilde{w}_\varepsilon$ (satisfying $\lambda_+(0) > 0 = \lambda_+(1)$ and $\lambda_-(0) = 0 > \lambda_-(1)$). For any smooth solution $v$ of the wave equation, $r_+ := (\partial_\tau - \lambda_-\partial_\sigma)v$ and $r_- := (\partial_\tau - \lambda_+\partial_\sigma)v$ obey
+\begin{equation}\label{eq:riemann-sys}
+  \begin{pmatrix} \partial_\tau - \lambda_+\partial_\sigma & 0 \\ 0 & \partial_\tau - \lambda_-\partial_\sigma \end{pmatrix}
+  \begin{pmatrix} r_+ \\ r_- \end{pmatrix}
+  = \begin{pmatrix} A_{11} & A_{12} \\ A_{21} & A_{22} \end{pmatrix}
+  \begin{pmatrix} r_+ \\ r_- \end{pmatrix}
+  - \frac{q_\varepsilon}{\tilde{w}_\varepsilon}\begin{pmatrix} v \\ v \end{pmatrix},
+\end{equation}
+with universal closed-form coefficients $A_{12} = \frac{\lambda_-\Delta_\varepsilon'}{4\Delta_\varepsilon}$, $A_{21} = \frac{\lambda_+\Delta_\varepsilon'}{4\Delta_\varepsilon}$, $A_{11} = \frac{\gamma_\varepsilon'}{\tilde{w}_\varepsilon} - A_{12}$, $A_{22} = \frac{\gamma_\varepsilon'}{\tilde{w}_\varepsilon} - A_{21}$ (vanishing $A_{12} = A_{21} \equiv 0$ in GR). In weighted variables $(e^\sigma r_+, r_-)$, the symmetric bulk damping matrix
+\begin{equation}\label{eq:M-lmi}
+  M(\sigma) := \begin{pmatrix} -\lambda_+' - 2\lambda_+ + 2A_{11} & e^\sigma A_{12} + e^{-\sigma} A_{21} \\ e^\sigma A_{12} + e^{-\sigma} A_{21} & -\lambda_-' + 2A_{22} \end{pmatrix}
+  \preceq \operatorname{diag}\big(-c_+,\; -c_-\,\sigma\big) \qquad \forall \sigma \in [0, 1]
+\end{equation}
+holds strictly for both $\tilde{w}_{\varepsilon,\mathrm{lin}}$ and $\tilde{w}_\varepsilon$ with $(c_+, c_-) = (0.21, 0.21)$ across $\varepsilon \in [0, \frac{8}{65}]$ (and $(0.16, 0.16)$ across the entire $\ell = 2$ axial coercivity window $\varepsilon \in [0, 0.290595]$).
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+Identity \eqref{eq:op-diff} and the universal expressions for $A_{ij}$ are verified symbolically in \texttt{verify.py} (\texttt{M1 :: operator\_\allowbreak difference\_\allowbreak decomposition\_\allowbreak identity}, \texttt{M1 :: lem23\_\allowbreak riemann\_\allowbreak factorization\_\allowbreak and\_\allowbreak verified\_\allowbreak LMI}). The true LMI condition $\det(M(\sigma) + \operatorname{diag}(c_+, c_-\sigma))/\sigma > 0$ and generalized eigenvalue $\lambda_{\max}(M(\sigma); \operatorname{diag}(1, \sigma)) < -c_+$ are verified on $25\,001$ grid points $\sigma \in [10^{-7}, 1]$ for both $\tilde{w}_{\varepsilon,\mathrm{lin}}$ and $\tilde{w}_\varepsilon$: at $\varepsilon = 8/65$, $\lambda_{\max} = -0.21690 < -0.21$ ($\min\det/\sigma = +0.00145 > 0$); at $\varepsilon = 0.290595$, $\lambda_{\max} = -0.16643 < -0.16$ ($\min\det/\sigma = +0.00225 > 0$).
+\end{proof}
+
+\begin{lemma}[Zero-Exponential-Growth Control of $\|\partial_\sigma\psi_\varepsilon(\tau)\|_{L^2}$ \vtag{} / \ctag]\label{lem:reg-control}
+Let $\varepsilon \in [0, \frac{8}{65}]$ (or any $\varepsilon \in [0, \varepsilon_{\mathrm{coerc}}^{\mathrm{SL}}(\ell,\pm))$ where \eqref{eq:M-lmi} holds), and let $\mathcal{H}_{\mathrm{reg},\varepsilon}^0$ be the closure of $C^\infty([0,1])^2$ under $\|u\|_{\mathrm{reg},\varepsilon} := \|u\|_{E_\varepsilon} + \|\mathcal{H}_\varepsilon u\|_{E_\varepsilon} + \|\partial_\sigma\psi\|_{L^2(0,1)}$ (which contains $H^2(0,1) \times H^1(0,1)$). Then $e^{-i\mathcal{H}_\varepsilon\tau}$ leaves $\mathcal{H}_{\mathrm{reg},\varepsilon}^0$ invariant and satisfies for all $u(0) \in \mathcal{H}_{\mathrm{reg},\varepsilon}^0$ and all $\tau \ge 0$ \vtag:
+\begin{equation}\label{eq:dpsi-bound}
+  \|\partial_\sigma\psi_\varepsilon(\tau)\|_{L^2(0,1)} \le C_{\mathrm{reg}}\left(\|u(0)\|_{\mathrm{reg},\varepsilon} + \left(\int_0^\tau \|u_\varepsilon(s)\|_{E_\varepsilon}^2\,ds\right)^{1/2}\right).
+\end{equation}
+In particular, $\|\partial_\sigma\psi_\varepsilon(\tau)\|_{L^2} \le C_{\mathrm{reg}}(\|u(0)\|_{\mathrm{reg},\varepsilon} + \sqrt{\tau}\|u(0)\|_{E_\varepsilon})$ holds unconditionally; and whenever $u(0)$ satisfies the datum-dependent integrable energy decay condition
+\begin{equation}\label{eq:E-int}
+  E_{\mathrm{int}}[u(0)] := \left(\int_0^\infty \|u_\varepsilon(s)\|_{E_\varepsilon}^2\,ds\right)^{1/2} < \infty,
+\end{equation}
+$\|\partial_\sigma\psi_\varepsilon(\tau)\|_{L^2} \le C_{\mathrm{reg}}(\|u(0)\|_{\mathrm{reg},\varepsilon} + E_{\mathrm{int}}[u(0)])$ holds uniformly in $\tau \ge 0$ (\ctag{} for asymptotically flat Price-tail data; \vtag{} uniformly on $\mathcal{H}_{E_\varepsilon}$ for exponentially gapped $\mathrm{dS}_5$ and P\"oschl--Teller backgrounds).
+\end{lemma}
+\begin{proof}
+Since \eqref{eq:first-order} is autonomous, $v := \psi_\varepsilon = \partial_\tau\phi_\varepsilon$ obeys \eqref{eq:riemann-sys} with Riemann invariants $\tilde{r}_+ = (\partial_\tau - \lambda_-\partial_\sigma)\psi_\varepsilon$ and $\tilde{r}_- = (\partial_\tau - \lambda_+\partial_\sigma)\psi_\varepsilon$. Fix $\chi \in C^\infty([0,1])$ with $\chi \equiv 1$ on $[0, \frac{1}{3}]$ and $\chi \equiv 0$ on $[\frac{2}{3}, 1]$, and set $\hat{r}_- := \tilde{r}_- + \chi\frac{q_\varepsilon}{\tilde{w}_\varepsilon}\phi_\varepsilon$ to cancel the $\mathcal{O}(1)$ forcing $-\frac{q_\varepsilon}{\tilde{w}_\varepsilon}\psi_\varepsilon$ at $\sigma = 0$. Substituting $\tilde{r}_- = \hat{r}_- - \chi\frac{q_\varepsilon}{\tilde{w}_\varepsilon}\phi_\varepsilon$ into \eqref{eq:riemann-sys} produces $\hat{\mathcal{E}}_1(\tau) := \int_0^1 (e^{2\sigma}|\tilde{r}_+|^2 + |\hat{r}_-|^2)\,d\sigma$ obeying the exact coupled identity (\texttt{verify.py}, \texttt{M1 :: lem24\_\allowbreak coupled\_\allowbreak energy\_\allowbreak balance\_\allowbreak exact\_\allowbreak with\_\allowbreak O\_\allowbreak eps\_\allowbreak source}):
+\begin{align*}
+  \frac{d}{d\tau}\hat{\mathcal{E}}_1(\tau) &= -\lambda_+(0)|\tilde{r}_+(\tau,0)|^2 + \lambda_-(1)|\hat{r}_-(\tau,1)|^2 + \int_0^1 \begin{pmatrix} e^\sigma\tilde{r}_+ \\ \hat{r}_- \end{pmatrix}^* M(\sigma)\begin{pmatrix} e^\sigma\tilde{r}_+ \\ \hat{r}_- \end{pmatrix}\,d\sigma \\
+  &\quad + 2\operatorname{Re}\int_0^1 \left(-e^{2\sigma}\bar{\tilde{r}}_+\frac{q_\varepsilon}{\tilde{w}_\varepsilon}\psi_\varepsilon - e^{2\sigma}\bar{\tilde{r}}_+ A_{12}\chi\frac{q_\varepsilon}{\tilde{w}_\varepsilon}\phi_\varepsilon + \bar{\hat{r}}_- S_-\right)\,d\sigma,
+\end{align*}
+where $S_- := -A_{22}\chi\frac{q_\varepsilon}{\tilde{w}_\varepsilon}\phi_\varepsilon - (1-\chi)\frac{q_\varepsilon}{\tilde{w}_\varepsilon}\psi_\varepsilon - \lambda_-\partial_\sigma(\chi\frac{q_\varepsilon}{\tilde{w}_\varepsilon}\phi_\varepsilon)$. Both boundary terms are non-positive ($\lambda_+(0) > 0$, $\lambda_-(1) < 0$, $\lambda_-(0) = 0$). Using \eqref{eq:M-lmi} and Young's inequality absorbs both $\tilde{r}_+$ source terms (including the $\mathcal{O}(\varepsilon)$ term involving $A_{12} = \mathcal{O}(\varepsilon\sigma^3)$) into $\frac{c_+}{2}e^{2\sigma}|\tilde{r}_+|^2 + C(|\psi_\varepsilon|^2 + |\phi_\varepsilon|^2)$, and absorbs $2|\bar{\hat{r}}_- S_-|$ into $\frac{c_-}{2}\sigma|\hat{r}_-|^2 + \frac{2}{c_-}\sigma^{-1}|S_-|^2$. Because $A_{22} = \mathcal{O}(\sigma)$, $1-\chi \equiv 0$ on $[0, \frac{1}{3}]$, and $\lambda_- = \mathcal{O}(\sigma^2)$ while $\chi \equiv 0$ on $[\frac{2}{3}, 1]$, $\sigma^{-1}|S_-|^2$ is bounded in $L^1(0,1)$ by $C\int_0^1(|\psi_\varepsilon|^2 + p_\varepsilon|\phi_\varepsilon'|^2 + |\phi_\varepsilon|^2)\,d\sigma \le C'\|u_\varepsilon\|_{E_\varepsilon}^2$ via integrated coercivity \textbf{(H3)} \eqref{eq:H3} (valid even when $q_\varepsilon^{(-)}(1) < 0$ for $\varepsilon \in (\varepsilon_{\mathrm{pt}}, \varepsilon_{\mathrm{coerc}}^{\mathrm{SL}})$). Integrating $\frac{d}{d\tau}\hat{\mathcal{E}}_1 \le C_2\|u_\varepsilon\|_{E_\varepsilon}^2$ over $[0,\tau]$ yields \eqref{eq:dpsi-bound}.
+\end{proof}
+
+\begin{remark}[Datko--Pazy Obstruction on Asymptotically Flat Spacetimes]\label{rem:datko-pazy}
+By the Datko--Pazy theorem \cite[Thm.~4.4.1]{Paz83}, a uniform energy-space bound $E_{\mathrm{int}}[u(0)] \le C_{\mathrm{ILED}}\|u(0)\|_{E_\varepsilon}$ for all $u(0) \in \mathcal{H}_{E_\varepsilon}$ holds if and only if $e^{-i\mathcal{H}_\varepsilon\tau}$ is exponentially stable, which would force $0 \in \rho(\mathcal{H}_\varepsilon)$. While this holds on exponentially gapped backgrounds ($\mathrm{dS}_5$, P\"oschl--Teller), it is strictly impossible on asymptotically flat black holes due to the $\omega = 0$ Price-tail branch cut \cite[\S 5]{CW24}. On asymptotically flat backgrounds, \eqref{eq:E-int} is therefore a \emph{datum-dependent} condition holding for smooth compactly supported or suitably weighted initial data (confirmed in \texttt{verify.py}, \texttt{M3}: for smooth Gaussian data at $\ell = 2$ axial $\varepsilon = 0.05$, $E_{\mathrm{int}}[u(0)] = 2.2561$ and $I(\tau)$ saturates with $I(60)/I(120) = 0.9898$).
+\end{remark}
+
+\begin{theorem}[Domain Dichotomy: Fixed-Metric Sound-Speed vs.\ Full Dim-6 EFT \vtag{} / \ctag]\label{thm:duhamel-eft}
+\leavevmode
+\begin{enumerate}
+\item[(i)] \emph{Fixed-metric sound-speed and potential shifts ($\delta p = \delta\gamma = 0$, $\delta(c_s^{-2}) = \mathcal{O}(p_0)$) \vtag:} One has exact domain equality $\mathcal{D}(\mathcal{H}_\varepsilon) = \mathcal{D}(\mathcal{H}_0)$, and for every $u(0) \in \mathcal{D}(\mathcal{H}_0)$ and $\tau \ge 0$,
+\begin{equation}\label{eq:fixed-metric-bound}
+  \|u_\varepsilon(\tau) - u_0(\tau)\|_{E_0} \le \frac{\varepsilon\,\tau}{\sqrt{1 - \kappa_-\varepsilon}}\Big(C_{\mathrm{cs},1}\|u(0)\|_{E_0} + C_{\mathrm{cs},2}\|\mathcal{H}_0 u(0)\|_{E_0}\Big),
+\end{equation}
+with grid-free continuum constants $C_{\mathrm{cs},1} = \|\delta q / \sqrt{q_0\tilde{w}_\varepsilon}\|_{L^\infty}$ and $C_{\mathrm{cs},2} = \|(\delta\tilde{w}/\varepsilon)/\sqrt{w_0\tilde{w}_\varepsilon}\|_{L^\infty}$ (complementing the finite-dimensional $\sqrt{N_c}$ Hilbert--Schmidt rank factor of \cite[Eq.~(3.23)]{WZJLXC26}).
+\item[(ii)] \emph{Full metric-shifted dim-6 EFT black hole ($\varepsilon \in [0, \frac{8}{65}]$, $u(0) \in H^2(0,1) \times H^1(0,1)$):} Setting $F(s) := (L_\varepsilon - L_0)u_\varepsilon(s)$ and $I(T) := \int_0^T \|F(s)\|_{E_0}\,ds$:
+  \begin{enumerate}
+  \item \emph{(Unconditional polynomial bound, zero decay assumption \vtag):}
+  \begin{equation}\label{eq:eft-uncond}
+    \|u_\varepsilon(T) - u_0(T)\|_{E_0} \le I(T) \le \varepsilon\Big[C_{\mathrm{EFT},1}\,T\,\|u(0)\|_{H^2\times H^1} + C_{\mathrm{EFT},2}\,T^{3/2}\,\|u(0)\|_{E_0}\Big].
+  \end{equation}
+  \item \emph{(Linear-in-$T$ upgrade under \eqref{eq:E-int} \ctag{} for Price-tail data):} Whenever $E_{\mathrm{int}}[u(0)] < \infty$,
+  \begin{equation}\label{eq:eft-linear}
+    \|u_\varepsilon(T) - u_0(T)\|_{E_0} \le I(T) \le \varepsilon\,T\Big[C_{\mathrm{EFT},1}\|u(0)\|_{H^2\times H^1} + C_{\mathrm{EFT},3}\,E_{\mathrm{int}}[u(0)]\Big].
+  \end{equation}
+  \end{enumerate}
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+Clause~(i) follows directly from \eqref{eq:max-domain}, $(L_\varepsilon - L_0)u = (0, -\frac{\delta\tilde{w}}{\tilde{w}_\varepsilon}(L_0 u)_2 - \frac{\varepsilon\delta q}{\tilde{w}_\varepsilon}\phi)^T$, contractivity of $e^{-i\mathcal{H}_0 s}$ and $e^{-i\mathcal{H}_\varepsilon(\tau-s)}$, and \eqref{eq:norm-equiv}. Clause~(ii) follows by bounding every term of \eqref{eq:op-diff} in $L^2_{w_0}$, inserting Lemma~\ref{lem:reg-control}, and integrating $s \in [0, T]$ in Duhamel's formula.
+\end{proof}
+
+\section{\texorpdfstring{$\scri$}{I+} Trace Dichotomy, Constant-\texorpdfstring{$1$}{1} Flux-Trace Inequality, and \texorpdfstring{$\mathcal{O}(\varepsilon^2)$}{O(eps\textasciicircum 2)} Mismatch Bounds}\label{sec:pillar3}
+
+\begin{proposition}[Sharp $\scri$ Trace Dichotomy \vtag]\label{prop:trace-dichotomy}
+Assume \textbf{(H1)}--\textbf{(H3)} and equip $\mathcal{D}(\mathcal{H}_\varepsilon)$ with $\|u\|_{\mathrm{graph}} := (\|u\|_{E_\varepsilon}^2 + \|\mathcal{H}_\varepsilon u\|_{E_\varepsilon}^2)^{1/2}$.
+\begin{enumerate}
+\item \emph{Unbounded strain trace:} The evaluation functional $\phi \mapsto \phi(0)$ is unbounded on $(\mathcal{D}(\mathcal{H}_\varepsilon), \|\cdot\|_{\mathrm{graph}})$: for $\chi \in C^\infty([0,\infty))$ with $\chi(0) = 1$, $\operatorname{supp}\chi \subset [0, 1]$, the family $u_\delta = (\chi(\sigma/\delta), 0)$ satisfies $\phi_\delta(0) = 1$ and $\|u_\delta\|_{\mathrm{graph}} = \Theta(\sqrt{\delta})$, so $|\phi_\delta(0)|/\|u_\delta\|_{\mathrm{graph}} = \Theta(\delta^{-1/2}) \to \infty$ (explaining the $\approx \frac{2}{3}N$ growth on Chebyshev grids where $\delta_{\min} \sim \pi^2/(4N^2)$).
+\item \emph{Exact norm-$1$ attained Bondi news trace:}
+\begin{equation}\label{eq:news-norm1}
+  \sup_{0 \neq u \in \mathcal{D}(\mathcal{H}_\varepsilon)} \frac{|\psi(0)|}{\sqrt{\|u\|_{E_\varepsilon}^2 + \|\mathcal{H}_\varepsilon u\|_{E_\varepsilon}^2}} = 1,
+\end{equation}
+attained identically by the unique normalized solution $u_* = (\phi_*, -\phi_*) \in \mathcal{D}(\mathcal{H}_\varepsilon)$ of $L_\varepsilon u_* = -u_*$ selected by the vanishing horizon Frobenius root $\beta_2(-i) = \frac{32}{8+\varepsilon} > 3$ at $\sigma = 1$, obeying $\psi_*(0) = 1$, $\psi_*(1) = 0$, and $\|u_*\|_{E_\varepsilon} = \|\mathcal{H}_\varepsilon u_*\|_{E_\varepsilon} = \frac{1}{\sqrt{2}}$.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+Part~1 follows from substituting $y = \sigma/\delta$ into $E_\varepsilon[u_\delta]$ and $E_\varepsilon[\mathcal{H}_\varepsilon u_\delta]$ using $p_\varepsilon(\delta y) = c_0\delta^2 y^2(1 + O(\delta y))$. For Part~2, \eqref{eq:flux-identity} gives $|\psi(0)|^2 \le -2\operatorname{Re}\langle u, L_\varepsilon u\rangle_{E_\varepsilon} \le \|u\|_{\mathrm{graph}}^2$. Setting $\psi_* = -\phi_*$ in $L_\varepsilon u_* = -u_*$ yields the exact ODE
+\begin{equation}\label{eq:u-star-ode}
+  \big(p_\varepsilon\phi_*'\big)' - 2\gamma_\varepsilon\phi_*' + \big(-\tilde{w}_\varepsilon - \gamma_\varepsilon' - q_\varepsilon\big)\phi_* = 0.
+\end{equation}
+At $\sigma = 1$ ($p_\varepsilon \sim c_{1,\varepsilon}(1-\sigma)$, $c_{1,\varepsilon} = \frac{1}{2}(1+\frac{1}{8}\varepsilon)$, $\gamma_\varepsilon(1) = -1$), the indicial equation $\beta(c_{1,\varepsilon}\beta - 2) = 0$ selects $\beta_2(-i) = \frac{32}{8+\varepsilon} > 3$ with $\phi_*(1) = 0$. At $\sigma = 0$, both the formal series $\phi_{\mathrm{reg}} = 1 + O(\sigma)$ and the subdominant WKB branch $\phi_{\mathrm{sub}} \sim \sigma^\nu e^{-2/(c_{0,\varepsilon}\sigma)}$ lie in $C^\infty([0, \frac{1}{2}])$, so $u_* \in \mathcal{D}(\mathcal{H}_\varepsilon)$ with $\psi_*(1) = 0$; by \eqref{eq:flux-identity}, $\psi_*(0) \neq 0$, and normalizing $\psi_*(0) = 1$ yields $E_\varepsilon[u_*] = \frac{1}{2}$ and $|\psi_*(0)|/\|u_*\|_{\mathrm{graph}} = 1$. Explicit \texttt{DOP853} + stiff \texttt{Radau} integration of \eqref{eq:u-star-ode} from $\sigma = 1 - 10^{-4}$ to $10^{-7}$ confirms $E[u_*] = 0.500000003$ and $|\psi_*(0)|/\|u_*\|_{\mathrm{graph}} = 0.999999997$ for both $\varepsilon = 0$ and $\varepsilon = 0.05$ (\texttt{verify.py}, \texttt{M2 :: prop3a\_\allowbreak exact\_\allowbreak ode\_\allowbreak u\_\allowbreak star\_\allowbreak and\_\allowbreak lhp\_\allowbreak frobenius\_\allowbreak regularity}).
+\end{proof}
+
+\begin{theorem}[Constant-$1$ Flux-Trace Inequality and Non-Asymptotic $\mathcal{O}(\varepsilon^2)$ Mismatch \vtag]\label{thm:flux-trace}
+Under the hypotheses of Theorem~\ref{thm:pot-bump} or Theorem~\ref{thm:duhamel-eft}, let $v(\tau) := u_\varepsilon(\tau) - u_0(\tau)$, $F(s) := (L_\varepsilon - L_0)u_\varepsilon(s)$, and $I(\tau) := \int_0^\tau \|F(s)\|_{E_0}\,ds$. Then for every $T > 0$:
+\begin{enumerate}
+\item \emph{Exact constant-$1$ dissipative flux-trace inequality:}
+\begin{equation}\label{eq:flux-trace}
+  \|u_\varepsilon(T) - u_0(T)\|_{E_0}^2 + \int_0^T \Big(|\dot{h}_\varepsilon(s) - \dot{h}_0(s)|^2 + |\psi_\varepsilon(s,1) - \psi_0(s,1)|^2\Big)\,ds \le I(T)^2.
+\end{equation}
+\item \emph{Pointwise $L^\infty$ and Wirtinger--Poincar\'e $L^2$ strain bounds:}
+\begin{equation}\label{eq:strain-bounds}
+  |h_\varepsilon(\tau) - h_0(\tau)| \le \sqrt{\tau}\,I(\tau) \; (\tau \in [0,T]), \qquad \|h_\varepsilon - h_0\|_{L^2(0,T)} \le \frac{2T}{\pi}\,\|\dot{h}_\varepsilon - \dot{h}_0\|_{L^2(0,T)} \le \frac{2T}{\pi}\,I(T).
+\end{equation}
+\item \emph{Non-asymptotic $\mathcal{O}(\varepsilon^2)$ mismatch bounds (axial and polar):} For any real waveform window $[\tau_{\min}, \tau_{\max}] \subset [0, T]$, the exact identity $\|a - b\|_{L^2}^2 = (\|a\|_{L^2} - \|b\|_{L^2})^2 + 2\|a\|_{L^2}\|b\|_{L^2}\mathcal{M}[a,b]$ yields
+\begin{equation}\label{eq:mismatch-bounds}
+  0 \le \mathcal{M}[\dot{h}_0, \dot{h}_\varepsilon] \le \min\!\left(2,\; \frac{I(T)^2}{2\|\dot{h}_0\|_{L^2}\|\dot{h}_\varepsilon\|_{L^2}}\right), \qquad
+  0 \le \mathcal{M}[h_0, h_\varepsilon] \le \min\!\left(2,\; \frac{2T^2 I(T)^2}{\pi^2\|h_0\|_{L^2}\|h_\varepsilon\|_{L^2}}\right).
+\end{equation}
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+Differentiating $\|v(s)\|_{E_0}^2$ along $\partial_\tau v = L_0 v + F$ using \eqref{eq:flux-identity}, integrating on $[0, T]$ with $v(0) = 0$, and inserting $\|v(s)\|_{E_0} \le I(s)$ yields $\|v(T)\|_{E_0}^2 + \int_0^T (|\delta\dot{h}|^2 + |\delta\psi(\cdot,1)|^2)\,ds \le 2\int_0^T I(s)I'(s)\,ds = I(T)^2$. Integrating $\delta h(\tau) = \int_0^\tau \delta\dot{h}(s)\,ds$ and applying the mixed Dirichlet--Neumann Wirtinger--Poincar\'e constant $\frac{2T}{\pi}$ gives \eqref{eq:strain-bounds}, and dropping $(\|a\| - \|b\|)^2 \ge 0$ with the universal ceiling $\mathcal{M} \le 2$ gives \eqref{eq:mismatch-bounds}.
+\end{proof}
+
+\begin{corollary}[$T$-Independent Band-Limited Plancherel Strain Mismatch Bound \vtag]\label{cor:plancherel}
+Let $\Pi_{|\omega|\ge\omega_{\min}}$ project onto frequencies $|\omega| \ge \omega_{\min} > 0$. For ringdown signals vanishing at $\tau = 0$ and decaying at late time (up to $O(|h(T)|^2)$ boundary truncation on $[0, T]$), Plancherel's theorem and \eqref{eq:flux-trace} yield
+\begin{align}
+  \|\Pi_{|\omega|\ge\omega_{\min}}(h_\varepsilon - h_0)\|_{L^2} &\le \frac{I(T)}{\omega_{\min}}, \label{eq:plancherel-l2}\\
+  \mathcal{M}\big[\Pi_{|\omega|\ge\omega_{\min}}h_0,\; \Pi_{|\omega|\ge\omega_{\min}}h_\varepsilon\big] &\le \frac{I(T)^2}{2\omega_{\min}^2\|\Pi_{|\omega|\ge\omega_{\min}}h_0\|_{L^2}\|\Pi_{|\omega|\ge\omega_{\min}}h_\varepsilon\|_{L^2}}, \label{eq:plancherel-bound}
+\end{align}
+eliminating the $(2T/\pi)^2$ zero-frequency DC-drift inflation of \eqref{eq:mismatch-bounds} and tightening the axial $\varepsilon = 0.05$ strain mismatch bound by $200\times$ (from $45.09$ to $0.2255 < 1$ at $\omega_{\min} = 0.20$; Table~\ref{tab:mismatch}).
+\end{corollary}
+
+\begin{remark}[Sign Comparison with {\cite[Eq.~(5.7)]{CJWZ25}} and $\omega = 0$ Branch-Cut Compatibility]\label{rem:sign-and-tail}
+Expanding $h_\varepsilon = h^{(0)} + \varepsilon h^{(1)} + \mathcal{O}(\varepsilon^2)$ directly in $\mathcal{M}[h_0, h_\varepsilon]$ yields $+\frac{\langle h^{(0)}, h^{(0)}\rangle\langle h^{(1)}, h^{(1)}\rangle - \langle h^{(0)}, h^{(1)}\rangle^2}{2\langle h^{(0)}, h^{(0)}\rangle^2}\varepsilon^2 + \mathcal{O}(\varepsilon^3) \ge 0$ (\texttt{verify.py}, \texttt{M1}), opposite to the numerator sign printed in \cite[Eq.~(5.7)]{CJWZ25}; we flag this collegially for the authors' confirmation. Crucially, Theorems~\ref{thm:m-dissipative}--\ref{thm:flux-trace} and Corollary~\ref{cor:plancherel} depend solely on Lumer--Phillips dissipativity and require neither a spectral gap at $\omega = 0$ nor QNM completeness, so they hold on every finite ringdown window $[0, T]$ despite the Schwarzschild $\omega = 0$ Price-tail branch cut \ctag.
+\end{remark}
+
+\section{Weak Chebyshev--Lobatto SBP Discretization and UHP-vs-LHP Asymmetry}\label{sec:pillar4}
+
+Let $0 = \sigma_0 < \dots < \sigma_N = 1$ be the $(N+1)$ Chebyshev--Lobatto nodes, let $0 = \tilde{\sigma}_0 < \dots < \tilde{\sigma}_{\tilde{N}} = 1$ be a fine Lobatto quadrature grid with differentiation matrix $D_{\tilde{N}}$, Clenshaw--Curtis weight matrices $C_{\tilde{N}}[\mu] = \operatorname{diag}(\tilde{w}_j\mu(\tilde{\sigma}_j))$, and polynomial interpolation matrix $\mathcal{I} \in \R^{(\tilde{N}+1)\times(N+1)}$ \cite[App.~C]{CW24}. Define $\mathbf{G}_\varepsilon := \operatorname{blockdiag}(G_{\phi\phi}, G_{\psi\psi})$, $\mathbf{L}_\varepsilon := \begin{pmatrix} 0 & I \\ -G_{\psi\psi}^{-1}G_{\phi\phi} & G_{\psi\psi}^{-1}B_{L_2} \end{pmatrix}$, and $\mathbf{H}_\varepsilon := i\mathbf{L}_\varepsilon$, where
+\begin{align}
+  G_{\phi\phi} &:= \frac{1}{2}\mathcal{I}^T\big(D_{\tilde{N}}^T C_{\tilde{N}}[p_\varepsilon]D_{\tilde{N}} + C_{\tilde{N}}[q_\varepsilon]\big)\mathcal{I}, \qquad
+  G_{\psi\psi} := \frac{1}{2}\mathcal{I}^T C_{\tilde{N}}[\tilde{w}_\varepsilon]\mathcal{I}, \label{eq:sbp-gram}\\
+  B_{L_2}^{\mathrm{direct}} &:= \mathcal{I}^T\Big(C_{\tilde{N}}[\gamma_\varepsilon]D_{\tilde{N}} + \frac{1}{2}C_{\tilde{N}}[\gamma_\varepsilon']\Big)\mathcal{I}, \label{eq:sbp-B-direct}\\
+  B_{L_2}^{\mathrm{skew}} &:= \frac{1}{2}\mathcal{I}^T\big(C_{\tilde{N}}[\gamma_\varepsilon]D_{\tilde{N}} - D_{\tilde{N}}^T C_{\tilde{N}}[\gamma_\varepsilon]\big)\mathcal{I} - \frac{\gamma_\varepsilon(0)}{2}\mathbf{e}_0\mathbf{e}_0^T + \frac{\gamma_\varepsilon(1)}{2}\mathbf{e}_N\mathbf{e}_N^T. \label{eq:sbp-B}
+\end{align}
+
+\begin{theorem}[Exact Discrete SBP Contractivity and UHP-vs-LHP Resolvent Asymmetry \vtag]\label{thm:sbp-uhp-lhp}
+Assume \textbf{(H1)}--\textbf{(H3)} and let $d_\gamma = \deg(\gamma_\varepsilon)$ ($d_\gamma = 2$ in GR, $d_\gamma = 8$ in dim-6 EFT \eqref{eq:gamma-eps}). Then for every $N \ge 1$:
+\begin{enumerate}
+\item \emph{Exact discrete SBP dissipativity:} With $B_{L_2}^{\mathrm{skew}}$, the exact matrix dissipation identity
+\begin{equation}\label{eq:sbp-identity}
+  \mathbf{G}_\varepsilon\mathbf{L}_\varepsilon + \mathbf{L}_\varepsilon^T\mathbf{G}_\varepsilon = \begin{pmatrix} 0 & 0 \\ 0 & -\mathbf{e}_0\mathbf{e}_0^T - \mathbf{e}_N\mathbf{e}_N^T \end{pmatrix} \preceq 0
+\end{equation}
+holds identically for arbitrary smooth coefficients (including rational polar $q_\varepsilon^{(+)}$). Choosing $\tilde{N} \ge 2N + d_\gamma - 1$ ($\tilde{N} = 2N + 7$ in dim-6 EFT) integrates every polynomial term of $G_{\phi\phi}^{(-)}$, $G_{\psi\psi}$, and $B_{L_2}$ exactly, eliminates top-mode Gram quadrature aliasing, and makes $B_{L_2}^{\mathrm{direct}}$ and $B_{L_2}^{\mathrm{skew}}$ agree to machine precision ($< 10^{-13}$).
+\item \emph{Exact discrete contractivity and Kreiss constant:} $\|e^{-i\mathbf{H}_\varepsilon\tau}\|_{\mathbf{G}_\varepsilon} \le 1$ ($\tau \ge 0$), $\|(\mathbf{H}_\varepsilon - \omega I)^{-1}\|_{\mathbf{G}_\varepsilon} \le (\operatorname{Im}\omega)^{-1}$ ($\operatorname{Im}\omega > 0$), $K_N(\mathbf{H}_\varepsilon) = 1$, and the discrete evolution obeys \eqref{eq:flux-trace}--\eqref{eq:plancherel-bound} identically.
+\item \emph{UHP stability vs.\ LHP finite-regularity horizon modes:} In Laplace inversion $e^{-i\mathcal{H}_\varepsilon\tau} = \frac{1}{2\pi i}\int_{\operatorname{Im}\omega = \eta > 0} e^{-i\omega\tau}R(\omega;\mathcal{H}_\varepsilon)\,d\omega$, real-time evolution samples only the UHP where continuous \eqref{eq:uhp-resolvent} and discrete resolvents satisfy the sharp $N$-independent bound $\eta^{-1}$. By contrast, at every $\omega$ in the open LHP $\operatorname{Im}\omega < 0$, the horizon Frobenius indicial equation $\beta(c_{1,\varepsilon}\beta - 2i\omega) = 0$ yields the $\omega$-dependent exponent
+\begin{equation}\label{eq:beta2-omega}
+  \beta_2(\omega) = \frac{2i\omega}{c_{1,\varepsilon}} = \frac{32i\omega}{8 + \varepsilon} = \frac{2|\operatorname{Im}\omega| + 2i\operatorname{Re}\omega}{c_{1,\varepsilon}}, \qquad \operatorname{Re}\beta_2(\omega) > 0,
+\end{equation}
+producing non-trivial finite-regularity eigenfunctions in $\mathcal{D}(\mathcal{H}_\varepsilon)$ (generically non-integer for $\varepsilon > 0$, e.g.\ $\beta_2(-i) = 3.975155$ at $\varepsilon = 0.05$, and $\operatorname{Re}\beta_2(-0.1i) = 0.3975 < 1$, excluded only in $H^k$ spaces with $k > \operatorname{Re}\beta_2(\omega) + \frac{1}{2}$, matching Warnick \cite{War13}). Discretizing at $\operatorname{Im}\omega < 0$ amplifies near-horizon sources ($\sigma \ge 0.85$) exponentially in $N$ \cite[\S 6]{CW24}, creating sweeping LHP pseudospectra without affecting UHP or finite-time ringdown stability.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+Direct block multiplication gives $\mathbf{G}_\varepsilon\mathbf{L}_\varepsilon + \mathbf{L}_\varepsilon^T\mathbf{G}_\varepsilon = \operatorname{blockdiag}(0, B_{L_2} + B_{L_2}^T)$. For $B_{L_2}^{\mathrm{skew}}$, the skew interior cancels identically; for $\tilde{N} \ge 2N + d_\gamma - 1$, Clenshaw--Curtis quadrature integrates $\partial_\sigma(\gamma_\varepsilon u_N v_N)$ (degree $\le 2N + d_\gamma - 1$) exactly, proving $B_{L_2}^{\mathrm{direct}} = B_{L_2}^{\mathrm{skew}}$ and \eqref{eq:sbp-identity}. Cholesky whitening $\mathbf{G}_\varepsilon = \mathbf{F}_\varepsilon^T\mathbf{F}_\varepsilon$ gives Part~2. Substituting $\phi \sim (1-\sigma)^\beta$ into $(p_\varepsilon\phi')' - 2i\omega\gamma_\varepsilon\phi' + \dots = 0$ near $\sigma = 1$ proves \eqref{eq:beta2-omega} (\texttt{verify.py}, \texttt{M2}).
+\end{proof}
+
+\section{High-Precision Numerical Verification and Benchmarks}\label{sec:numerics}
+
+All quantitative results below are produced deterministically by \texttt{verify.py} ($41 / 41$ checks passed, $0$ skipped) using $\tilde{N} = 2N + 7$:
+\begin{itemize}
+\item \emph{Six limiting benchmarks (\texttt{M2}):} GR $\ell = 2, 3$ fundamental QNMs match Leaver values to $4.76 \times 10^{-13}$ and $2.72 \times 10^{-13}$ with isospectrality to $1.27 \times 10^{-12}$ and SBP boundary eigenvalues $[-1, -1]$; $\mathrm{dS}_5$ ($m^2 = \frac{15}{4}$) matches $8$ QNMs $\omega_k = -i(k + \frac{3}{2})$ to $1.21 \times 10^{-38}$ ($55$-digit \texttt{mpmath}) with rank-$1$ boundary eigenvalue $-1$; P\"oschl--Teller ($V_0 = 4.25$) matches $8$ QNMs to $1.26 \times 10^{-46}$; a far-zone Regge--Wheeler potential bump ($\varepsilon = 0.05$) shifts overtone $n = 2$ by $30.4\%$ vs.\ $0.24\%$ for $n = 0$ while keeping $\mathcal{M}_{\mathrm{strain}} = 1.641 \times 10^{-4}$ (slope $1.9987$); crossing $\varepsilon_{\mathrm{coerc}}^{\mathrm{SL}}(2,-) = 0.290595$ produces an unstable UHP mode ($\max\operatorname{Im}\omega = +2.685 \times 10^{-3}$, $G_{E_0}(100) = 11.981$ at $\varepsilon = 0.295$); and the $\scri$ trace norm grows as $[16.967, 24.978, 32.983, 43.654] \approx \frac{2}{3}N$ for $\phi(0)$ while staying $1.0000000000$ for $\psi(0)$. At $\varepsilon = 0.05$, $B_{L_2}^{\mathrm{direct}}$ and $B_{L_2}^{\mathrm{skew}}$ agree to $1.10 \times 10^{-14}$ ($N = 24$) and $2.21 \times 10^{-14}$ ($N = 48$).
+\item \emph{Multi-resolution axial and polar EFT ringdown (\texttt{M3}, Table~\ref{tab:mismatch}):} Across $\ell \in \{2, 3\}$, both parities, $N \in \{48, 64\}$, and $T = 120$ ($\Delta\tau = 0.1$), the constant-$1$ flux-trace inequality \eqref{eq:flux-trace} holds at $100\%$ of time steps, $N = 48$ vs.\ $N = 64$ agrees to $\le 2.01 \times 10^{-8}$, mismatch slopes match $\varepsilon^2$ ($1.984\text{--}2.004$), and at $\ell = 2, \varepsilon = 0.05$ axial--polar isospectrality breaks by $6.11\%$ while $\mathcal{M}_{\mathrm{strain}} = 2.48 \times 10^{-3}$ (axial) and $9.38 \times 10^{-4}$ (polar). Corollary~\ref{cor:plancherel} delivers strictly nontrivial $< 1$ strain mismatch bounds across the entire range $\varepsilon \in [0, 0.05]$.
+\item \emph{UHP convergence vs.\ LHP divergence and weak Galerkin structured scaling (\texttt{M4}, Table~\ref{tab:resolvent}):} At $\omega = 0.37 + 0.25i$ (UHP ceiling $4.000$), $\|R(\omega;\mathbf{H}_\varepsilon)\|_{\mathbf{G}_\varepsilon}$ converges smoothly ($3.903 \to 3.955$ across $N = 32\text{--}80$), whereas at $\omega = 1.50 - 1.20i$ (LHP) it blows up from $4.79 \times 10^6$ to $2.70 \times 10^{11}$, with $97.32\%$ of the optimal source's Clenshaw--Curtis quadrature-weighted canonical energy ($98.08\%$ kinetic) concentrated in $\sigma \ge 0.85$. Using the $G_{\psi\psi}$-self-adjoint weak Galerkin sound-speed multiplication matrix $M_{\mathrm{gal}} = G_{\psi\psi}^{-1}(\frac{1}{2}\mathcal{I}^T C_{\tilde{N}}[w_0 f]\mathcal{I})$ at $\varepsilon = 0.01$, $\|M_{\mathrm{gal}}\|_{G_{\psi\psi}}$ converges monotonically from below to the exact supremum $0.01125$ ($0.011215\text{--}0.011244$), its Hilbert--Schmidt norm grows as $N^{0.4917}$ ($\Theta(\sqrt{N})$, illustrating \cite[Eq.~(3.23)]{WZJLXC26}), and the continuum Duhamel bound $I(40) = 0.04071212$ is grid-free to $7.72 \times 10^{-13}$.
+\end{itemize}
+
+\begin{table}[ht]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lrrrrrrrrrr@{}}
+\toprule
+Sector & $\varepsilon$ & $|\frac{\delta\omega_0}{\omega_0}|$ & $|\frac{\delta\omega_2}{\omega_2}|$ & $I(120)$ & $\mathcal{M}_{\mathrm{news}}$ & $\mathcal{M}_{\mathrm{news}}^{\mathrm{Duh}}$ & $\mathcal{M}_{\mathrm{strain}}$ & $\mathcal{M}_{\mathrm{strain}}^{\mathrm{band}}$ ($0.20$) & $\mathcal{M}_{\mathrm{strain}}^{\mathrm{band}}$ ($0.15$) & $\min(2,\mathcal{M}_{\mathrm{strain}}^{\mathrm{WP}})$ \\
+\midrule
+Axial & $0.002$ & $1.45\mathrm{e}{-3}$ & $6.09\mathrm{e}{-3}$ & $0.00898$ & $4.91\mathrm{e}{-6}$ & $1.60\mathrm{e}{-4}$ & $4.16\mathrm{e}{-6}$ & $0.0004$ & $0.0006$ & $0.079$ \\
+Axial & $0.005$ & $3.63\mathrm{e}{-3}$ & $1.69\mathrm{e}{-2}$ & $0.02238$ & $3.06\mathrm{e}{-5}$ & $9.90\mathrm{e}{-4}$ & $2.59\mathrm{e}{-5}$ & $0.0025$ & $0.0039$ & $0.489$ \\
+Axial & $0.010$ & $7.23\mathrm{e}{-3}$ & $3.44\mathrm{e}{-2}$ & $0.04453$ & $1.22\mathrm{e}{-4}$ & $3.92\mathrm{e}{-3}$ & $1.03\mathrm{e}{-4}$ & $0.0097$ & $0.0153$ & $1.938$ \\
+Axial & $0.020$ & $1.44\mathrm{e}{-2}$ & $6.90\mathrm{e}{-2}$ & $0.08818$ & $4.81\mathrm{e}{-4}$ & $1.53\mathrm{e}{-2}$ & $4.09\mathrm{e}{-4}$ & $0.0381$ & $0.0600$ & $2.000^*$ \\
+Axial & $0.050$ & $3.50\mathrm{e}{-2}$ & $1.22\mathrm{e}{-1}$ & $0.21451$ & $2.91\mathrm{e}{-3}$ & $9.00\mathrm{e}{-2}$ & $2.48\mathrm{e}{-3}$ & $0.2255$ & $0.3556$ & $2.000^*$ \\
+\midrule
+Polar & $0.002$ & $1.13\mathrm{e}{-3}$ & $5.81\mathrm{e}{-3}$ & $0.00525$ & $1.72\mathrm{e}{-6}$ & $5.60\mathrm{e}{-5}$ & $1.50\mathrm{e}{-6}$ & $0.0001$ & $0.0002$ & $0.026$ \\
+Polar & $0.005$ & $2.81\mathrm{e}{-3}$ & $9.42\mathrm{e}{-3}$ & $0.01315$ & $1.07\mathrm{e}{-5}$ & $3.52\mathrm{e}{-4}$ & $9.36\mathrm{e}{-6}$ & $0.0008$ & $0.0013$ & $0.164$ \\
+Polar & $0.010$ & $5.61\mathrm{e}{-3}$ & $1.98\mathrm{e}{-2}$ & $0.02638$ & $4.30\mathrm{e}{-5}$ & $1.42\mathrm{e}{-3}$ & $3.74\mathrm{e}{-5}$ & $0.0034$ & $0.0053$ & $0.662$ \\
+Polar & $0.020$ & $1.12\mathrm{e}{-2}$ & $3.58\mathrm{e}{-2}$ & $0.05312$ & $1.73\mathrm{e}{-4}$ & $5.75\mathrm{e}{-3}$ & $1.50\mathrm{e}{-4}$ & $0.0138$ & $0.0214$ & $2.000^*$ \\
+Polar & $0.050$ & $2.76\mathrm{e}{-2}$ & $8.26\mathrm{e}{-2}$ & $0.13558$ & $1.09\mathrm{e}{-3}$ & $3.76\mathrm{e}{-2}$ & $9.38\mathrm{e}{-4}$ & $0.0903$ & $0.1401$ & $2.000^*$ \\
+\bottomrule
+\end{tabular}
+\caption{Dimension-6 EFT $\ell = 2$ ($N = 64$, $\tilde{N} = 135$, $T = 120$) QNM overtone shifts vs.\ actual mismatch and rigorous bounds from Theorem~\ref{thm:flux-trace} and Corollary~\ref{cor:plancherel} (\texttt{verify.py}, \texttt{M3}). Columns $\mathcal{M}_{\mathrm{strain}}^{\mathrm{band}}$ report the $T$-independent Plancherel bound \eqref{eq:plancherel-bound} at $\omega_{\min} = 0.20$ ($85.2\%$ signal energy) and $\omega_{\min} = 0.15$ ($96.4\%$ energy). Asterisks ($^*$) denote unfiltered Wirtinger--Poincar\'e bounds capped at the universal ceiling $\mathcal{M} \le 2$ (uncapped: $7.606, 45.087$ axial; $2.693, 17.676$ polar).}
+\label{tab:mismatch}
+\end{table}
+
+\begin{table}[ht]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}rcccccc@{}}
+\toprule
+$N$ & UHP $\|R\|$ ($\le 4$) & LHP $\|R\|$ & Pot.\ $\|\delta\mathbf{L}\|_{E_0}$ & Gal.\ $\|M_{c_s}\|_{G_{\psi\psi}}$ ($\le 0.01125$) & Gal.\ $\|M_{c_s}\|_{\mathrm{HS}}$ & Full EFT $I(40)$ \\
+\midrule
+$32$ & $3.903082$ & $4.79\times 10^6$ & $0.019359$ & $0.011215$ & $0.03187$ & $0.04071134$ \\
+$48$ & $3.930181$ & $1.99\times 10^8$ & $0.019359$ & $0.011234$ & $0.03887$ & $0.04071212$ \\
+$64$ & $3.945139$ & $4.94\times 10^9$ & $0.019359$ & $0.011241$ & $0.04479$ & $0.04071212$ \\
+$80$ & $3.955365$ & $2.70\times 10^{11}$ & $0.019359$ & $0.011244$ & $0.05001$ & $0.04071212$ \\
+\bottomrule
+\end{tabular}
+\caption{Resolution sweep ($N = 32, 48, 64, 80$; $\tilde{N} = 2N + 7$) for $\ell = 2$ axial EFT (\texttt{verify.py}, \texttt{M4}): UHP resolvent at $\omega = 0.37 + 0.25i$ vs.\ LHP resolvent at $\omega = 1.50 - 1.20i$ ($\varepsilon = 0.05$), and structured potential / weak Galerkin sound-speed / full EFT Duhamel scaling ($\varepsilon = 0.01$).}
+\label{tab:resolvent}
+\end{table}
+
+\appendix
+\section{Primary-Source Convention Comparisons and Clean-Room Verification Summary}\label{app:comparisons}
+
+Table~\ref{tab:convention-map} summarizes all primary-source convention comparisons verified against rendered PDFs and cross-checked in \texttt{verify.py} ($41 / 41$ checks passed, $0$ failures, $0$ skipped; Table~\ref{tab:verify-summary}). All comparisons reflect evaluations under our locked conventions (\S\ref{subsec:conventions}) and are flagged collegially for the respective authors' confirmation.
+
+\begin{table}[ht]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.7cm}>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{9.5cm}@{}}
+\toprule
+Primary Source & Rendered PDF Location & Convention / Evaluation Comparison (Flagged for Confirmation) \\
+\midrule
+Cao et al.\ \cite{CJWZ25} & Eqs.~(6.12)--(6.13) & Covariant metric energy $\tilde{E}$ ($C_2 = \frac{(c_s^2 - 1)\gamma_\varepsilon}{2}$) defines an equivalent norm for pseudospectra but retains an $\mathcal{O}(\varepsilon c_s')$ bulk rate ($+2.33\times 10^{-3}$ at $\varepsilon = 0.05$ on interior test data); under our conventions we obtain the canonical $C_2 \equiv 0$ energy \eqref{eq:E-EFT} for exact contractivity (\texttt{M1}). \\
+Cao et al.\ \cite{CJWZ25} & Text after Eq.~(3.11) & Under our algebraic evaluation of Eqs.~(3.8)--(3.11), we obtain $\tilde{w}_\varepsilon(1) = \frac{128(1+2\varepsilon)}{8+\varepsilon}$ ($\to 16$ at $\varepsilon = 0$), compared with $\frac{128(8+2\varepsilon)}{8+\varepsilon}$ printed after Eq.~(3.11); flagged for authors' confirmation (\texttt{M1}). \\
+Cao et al.\ \cite{CJWZ25} & Eq.~(5.7) & Direct $\mathcal{O}(\varepsilon^2)$ mismatch expansion under our conventions gives $+\frac{\langle h^{(0)}, h^{(0)}\rangle\langle h^{(1)}, h^{(1)}\rangle - \langle h^{(0)}, h^{(1)}\rangle^2}{2\langle h^{(0)}, h^{(0)}\rangle^2}\varepsilon^2 \ge 0$, opposite to the printed numerator sign in Eq.~(5.7); flagged for authors' confirmation (\texttt{M1}). \\
+Cao et al.\ \cite{CJWZ25} & App.~B Eqs.~(A1)--(A4) & Rendered PDF labels Appendix~B equations as (A1)--(A4) (continuing the Appendix~A counter); all axial/polar coefficients verified smooth at $\sigma \in \{0, 1\}$ for $\ell = 2, \dots, 6$ (\texttt{M1}). \\
+Carballo--Withers \cite{CW24} & Eqs.~(2.10)--(2.14), (2.20), (6.4)--(6.5), (6.8), App.~C & Units rescale by $\tau_{\mathrm{ours}} = 2\tau_{\mathrm{CW}}$, $\omega_{\mathrm{ours}} = \frac{1}{2}\omega_{\mathrm{CW}}$; Fourier mode expansion $e^{-i\omega\tau}$ matches Eqs.~(2.11), (2.14); double-grid Gram matrix App.~C Eqs.~(C.8)--(C.14) extended to $\tilde{N} = 2N + 7$ exact EFT weak SBP (\texttt{M2}, \texttt{M4}). \\
+Wu et al.\ \cite{WZJLXC26} & Eqs.~(3.15), (3.17), (3.19), (3.21), (3.23) & Finite-dimensional Hilbert--Schmidt structured pseudospectrum yields the matrix rank factor $\sqrt{N_c}$ in Eq.~(3.23); Theorems~\ref{thm:pot-bump}--\ref{thm:duhamel-eft} provide grid-free continuum bounds extended to $c_s^2 \neq 1$ (\texttt{M4}). \\
+Zhang--Guo--Cai \cite{ZGC26} & Kerr $s = \pm 2$ $H^2$ norm & Numerical Kerr $s = \pm 2$ pseudospectra; complementary to our static Schwarzschild EFT semigroup proofs (Kerr $a \neq 0$ contractivity remains open). \\
+Warnick \cite{War13} & Hyperboloidal $H^k$ QNMs & Provides $H^k$ redshift foundation; continuum LHP horizon modes with $\beta_2(\omega) = 32i\omega/(8+\varepsilon)$ are excluded in $H^k$ for $k > \operatorname{Re}\beta_2 + \frac{1}{2}$ (\texttt{M2}). \\
+Jaramillo et al.\ \cite{JMS20,GJ21} & GR hyperboloidal energy norm & Foundational GR ($c_s^2 = 1$) energy inner product and QNM pseudospectra; extended here to $c_s^2 \neq 1$ EFT canonical energy and non-asymptotic Duhamel mismatch bounds. \\
+\bottomrule
+\end{tabular}
+\caption{Primary-source convention comparisons and verified rendered PDF locations (flagged collegially for the respective authors' confirmation).}
+\label{tab:convention-map}
+\end{table}
+
+\begin{table}[ht]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{4.6cm}l>{\raggedright\arraybackslash}p{8.8cm}l@{}}
+\toprule
+Verification Module in \texttt{verify.py} & Checks & Worst-Case Residual / Key Verified Metric & Status \\
+\midrule
+\texttt{M1} Symbolic EFT, Coercivity \& LMI & $22 / 22$ & Exact $[M,L,T]$, $C_2 \equiv 0$ bulk $0$, $20$-term $\mathcal{P} > 0$, LMI $(0.21,0.21)$ on $[0, 8/65]$ & PASS \\
+\texttt{M2} 6 Limits, Prop.~3A ODE \& SBP & $8 / 8$ & Leaver $4.76\mathrm{e}{-13}$, $\mathrm{dS}_5$ $1.21\mathrm{e}{-38}$, PT $1.26\mathrm{e}{-46}$, $u_*$ ODE $0.500000003$, SBP $2.21\mathrm{e}{-14}$ & PASS \\
+\texttt{M3} Duhamel, Plancherel \& Mismatch & $8 / 8$ & $100\%$ flux-trace, $N_{48}/N_{64} \le 2.01\mathrm{e}{-8}$, $\mathcal{M}_{\mathrm{strain}}^{\mathrm{band}}(0.20) = 0.2255 < 1$, $I(60)/I(120) = 0.990$ & PASS \\
+\texttt{M4} UHP/LHP \& Galerkin Scaling & $3 / 3$ & UHP $\le 4$, LHP $97.32\%$ horizon energy, Galerkin $\|M_{c_s}\| = 0.011244 \le 0.01125$, HS $\propto N^{0.492}$ & PASS \\
+\midrule
+\textbf{Total} & $\mathbf{41 / 41}$ & \textbf{$0$ failures, $0$ skipped assertions (bit-for-bit deterministic)} & \textbf{PASS} \\
+\bottomrule
+\end{tabular}
+\caption{Summary of all $41$ automated verification checks in \texttt{verify.py}.}
+\label{tab:verify-summary}
+\end{table}
+
+\begin{thebibliography}{99}
+
+\bibitem{CCCGWZ25}
+R.-G.~Cai, L.-M.~Cao, J.-N.~Chen, Z.-K.~Guo, L.-B.~Wu, and Y.-S.~Zhou,
+\emph{The pseudospectrum for the Kerr black hole with spin $s = 0$ case},
+arXiv:2501.02522, 2025.
+
+\bibitem{CJWZ25}
+L.-M.~Cao, M.-F.~Ji, L.-B.~Wu, and Y.-S.~Zhou,
+\emph{Pseudospectrum and time-domain analysis of the EFT corrected black holes},
+arXiv:2508.13894, 2025.
+
+\bibitem{CW24}
+J.~Carballo and B.~Withers,
+\emph{Transient dynamics of quasinormal mode sums},
+J.\ High Energy Phys.\ \textbf{10} (2024), 084, arXiv:2406.06685.
+
+\bibitem{DBM23}
+K.~Destounis, V.~Boyanov, and R.~Panosso~Macedo,
+\emph{Pseudospectrum of de Sitter black holes},
+Phys.\ Rev.\ D \textbf{109} (2024), 044023, arXiv:2312.11630.
+
+\bibitem{GJ21}
+E.~Gasper\'in and J.~L.~Jaramillo,
+\emph{Energy scales and black hole pseudospectra: the structural role of the scalar product},
+Class.\ Quantum Grav.\ \textbf{39} (2022), 115010, arXiv:2107.12865.
+
+\bibitem{Jar22}
+J.~L.~Jaramillo,
+\emph{Pseudospectrum and binary black hole merger transients},
+Class.\ Quantum Grav.\ \textbf{39} (2022), 217002, arXiv:2206.08025.
+
+\bibitem{JMS20}
+J.~L.~Jaramillo, R.~Panosso~Macedo, and L.~Al~Sheikh,
+\emph{Pseudospectrum and black hole quasi-normal mode (in)stability},
+Phys.\ Rev.\ X \textbf{11} (2021), 031003, arXiv:2004.06434.
+
+\bibitem{MKFBC26}
+T.~May, I.~Kuntz, N.~Franchini, V.~Boyanov, and V.~Cardoso,
+\emph{Echoes and secular time-domain corrections in double P\"oschl--Teller scattering},
+arXiv:2609.35993, 2026.
+
+\bibitem{Paz83}
+A.~Pazy,
+\emph{Semigroups of Linear Operators and Applications to Partial Differential Equations},
+Applied Mathematical Sciences \textbf{44}, Springer-Verlag, New York, 1983.
+
+\bibitem{War13}
+C.~M.~Warnick,
+\emph{On quasinormal modes of asymptotically anti-de Sitter black holes},
+Commun.\ Math.\ Phys.\ \textbf{333} (2015), 959--1035, arXiv:1306.5760.
+
+\bibitem{WZJLXC26}
+L.-B.~Wu, Y.-S.~Zhou, M.-F.~Ji, X.-Y.~Liu, L.~Xie, and L.-M.~Cao,
+\emph{The structured pseudospectrum of Schwarzschild black hole},
+arXiv:2611.00853, 2026.
+
+\bibitem{YMYBS24}
+H.~Yang, Z.-F.~Mai, R.-Q.~Yang, L.~Shao, and E.~Berti,
+\emph{Relating frequency-domain spectral instability to early time-domain ringdown},
+arXiv:2407.20131, 2024.
+
+\bibitem{ZGC26}
+H.~Zhang, Z.-K.~Guo, and R.-G.~Cai,
+\emph{The pseudospectrum for gravitational perturbations in Kerr spacetimes},
+arXiv:2610.06954, 2026.
+
+\bibitem{ZJWC25}
+Y.-S.~Zhou, M.-F.~Ji, L.-B.~Wu, and L.-M.~Cao,
+\emph{Pseudospectrum and (in)stability of black hole total transmission modes},
+arXiv:2512.16372, 2025.
+
+\end{thebibliography}
+
+\end{document}

@@ -1,0 +1,66 @@
+Reconciled Stage 4 Unified High-Precision Verification Suite
+Project: eft-ringdown-semigroup-pseudospectrum-bounds
+Python: 3.12.13 | NumPy: 2.5.5 | SymPy: 1.14.0 | mpmath: 1.3.0
+
+==============================================================================
+M1: Symbolic EFT Energy, Dimensional Audit, Coercivity & Reconciled Identities
+==============================================================================
+  [PASS] M1 :: dim_rg_and_tg | r_g=(0, 1, 0), t_g=(0, 0, 1)
+  [PASS] M1 :: dim_eps_dimensionless | [eps]=(0, 0, 0)
+  [PASS] M1 :: dim_wave_equation_homogeneity | all terms = (0, alpha - 2, 0)
+  [PASS] M1 :: dim_energy_and_flux_homogeneity | [E_EFT]=(0, 2*alpha - 1, 0), [Flux]=(0, 2*alpha - 1, -1), [dE/dtau]=(0, 2*alpha - 1, -1)
+  [PASS] M1 :: dim_operator_L_H_homogeneity | [L_1 phi]=(0, alpha, -2), [L_2 psi]=(0, alpha, -2), [H_eps]=(0, 0, -1)
+  [PASS] M1 :: dim_mismatch_and_duhamel_bound | [M]=(0, 0, 0), [M_bound]=(0, 0, 0)
+  [PASS] M1 :: eqs_3_9_to_3_11_exact_match | residuals=(p:0, gamma:0, cs^-2:0)
+  [PASS] M1 :: hyperboloidal_coefficient_factorizations | rho_p(0,1)=(5/16,1/8), rho_w(0,1)=(3/32,15/8), dgamma/p0 polynomial=True
+  [PASS] M1 :: appendix_B_axial_polar_regularity | q_0^(+-) and dq^(+-) finite at sigma=0,1 for ell=2..6
+  [PASS] M1 :: collegial_w_tilde_boundary_limits | w_tilde(0)=4*(13*eps + 32)/(5*eps + 16), w_tilde(1)=128*(2*eps + 1)/(eps + 8), w_tilde(1)|_(eps=0)=16
+  [PASS] M1 :: collegial_eq_5_7_mismatch_expansion_sign | M = ((ip00*ip11 - ip01_r**2)/(2*ip00**2)) * eps^2 + O(eps^3) >= 0 by Cauchy-Schwarz
+  [PASS] M1 :: canonical_energy_bulk_conservation_exact | d_tau e_can - d_sigma(p psi phi' + gamma psi^2) = 0
+  [PASS] M1 :: covariant_energy_eq_6_13_coefficients | C1, C2, C3, C4 match simplified forms; C2 = (c_s^2 - 1) gamma / 2
+  [PASS] M1 :: interior_compact_support_bulk_rate_comparison | eps=0.05: canonical rel rate=2.302e-16 (bump 1.388e-15) vs covariant Eq.(6.12) rel rate=+2.331474e-03 (bump +3.381183e-03)
+  [PASS] M1 :: thm1a_adjoint_identity_and_resolvent_boundary_positivity | adj_res=0, resolvent_A_aux_res=0, |eta*F|(1-1e-8)=1.610e-05, |eta*F|(1e-8)=8.604e-03
+  [PASS] M1 :: operator_difference_decomposition_identity | residual = 0 (isolates -2 eps rho_p_tilde gamma / w0 * d_sigma psi)
+  [PASS] M1 :: background_hyperbolicity_thresholds_50digit | eps_A=0.316940606428, eps_cs2=1.65888, eps_p=5.97163064601, min(rho_w)=0.093750 > 0
+  [PASS] M1 :: axial_pointwise_threshold_closed_form_and_positivity_proof | eps_pt(ell,-)=8*(ell**2 + ell - 3)/(65*ell**2 + 65*ell - 21) -> 8/65; all 20 coeffs of P(sigma,u)>0 (min=4518)
+  [PASS] M1 :: two_tier_coercivity_monotonicity_and_convergence | eps_pt(2..6)=['8/123', '24/253', '136/1279', '72/643', '104/903']=[0.065041, 0.094862, 0.106333, 0.111975, 0.115172] < 8/65=0.123077 < eps_SL(2..6)=[0.290595, 0.244513, 0.217841, 0.200707, 0.188798], max N48-N64 diff=2.61e-15
+  [PASS] M1 :: two_sided_norm_equivalence_asymmetric_and_polar_inf | ell=2..6 verified; l=2 axial (k-,k+)=(15.375000,2.361215), l=5,6 polar k+=(252471/69688=3.622876, 670819/192984=3.476034); polar ell->oo: eps_pt=76527504/40085155=1.909123, (k-,k+)=(0.523801, 3.125000)
+  [PASS] M1 :: lem23_riemann_factorization_and_verified_LMI | eps=8/65 w_lin: max_gen_eig=-0.21690<-0.21 (det21/s=0.00145>0); eps=0.290595: max_gen_eig=-0.16643<-0.16 (det16/s=0.00225>0)
+  [PASS] M1 :: lem24_coupled_energy_balance_exact_with_O_eps_source | coupled d/dtau E_1 residual=0 (restored -2 e^(2s) tr_+ A_12 chi (q/w) phi); q_ax(l=2,eps=0.10,s=1)=-0.80625<0
+
+==============================================================================
+M2: Six Limiting Cases, Prop. 3A Exact ODE & Weak SBP Benchmarks
+==============================================================================
+  [PASS] M2 :: case1_GR_schwarzschild_l2_l3_leaver_isospectral_SBP | l=2 diff=4.76e-13, iso=1.27e-12, l=3 diff=2.72e-13, iso=2.15e-13, SBP bdry=[-1.0000000000000013, -1.0]
+  [PASS] M2 :: case2_dS5_rank1_ladder_G_and_resolvent | rank1_eig=-1.000000000000, max_int=7.92e-15, mpmath max_ladder_diff(8 modes)=1.21e-38, G(2)=1.000000000001, UHP=1.709927<=2.0, LHP(24->40)=1.09e+05->7.68e+05
+  [PASS] M2 :: case3_poschl_teller_qnm_SBP_and_bump_stability | mpmath max QNM diff(8 modes)=1.26e-46, bdry=[-1.0000000000000009, -0.9999999999999992], G(2)=1.000000000000, G(5)=0.999180<=1, ||du(10)||_E=6.6082e-05 <= bound=8.1210e-02
+  [PASS] M2 :: case4_RW_potential_bump_theorem2A_and_overtone_contrast | C_V=0.196990, max Duhamel ratio=0.3493<=1, mismatch slope=1.9987, at eps=0.05: d_w2/w2=3.036e-01 > d_w0/w0=2.427e-03, M=1.641e-04
+  [PASS] M2 :: case5_post_coercivity_instability_onset | eps=0.290: minG=+2.68e-05, maxIm=-3.656e-04 | eps=0.295: minG=-1.99e-04, maxIm=+2.685e-03, G_E0(100)=11.981
+  [PASS] M2 :: case6_scri_plus_trace_dichotomy_Prop3A | strain sup|phi(0)|=[16.967, 24.978, 32.983, 43.654] (~2N/3), news sup|psi(0)|=[1.0, 1.0, 1.0, 1.0]
+  [PASS] M2 :: prop3a_exact_ode_u_star_and_lhp_frobenius_regularity | eps=0: E=0.500000003, |psi(0)|/||u*||_gr=0.999999997; eps=0.05: E=0.500000003, |psi(0)|/||u*||_gr=0.999999997; beta2(omega)=32*I*omega/(eps + 8), Re beta2(-0.1i)=0.3975
+  [PASS] M2 :: thm4_sbp_oversampling_Nt_2N_plus_7_direct_vs_skew | eps=0.05 N=24 (Nt=55): max_int_direct=2.25e-14, skew-vs-direct=1.10e-14; N=48 (Nt=103): max_int_direct=6.94e-14, skew-vs-direct=2.21e-14
+
+==============================================================================
+M3: Multi-Resolution Duhamel Flux-Trace, Plancherel & EFT Mismatch
+==============================================================================
+  [PASS] M3 :: eft_SBP_contractivity_all_sectors_and_resolutions | G_EFT(tau) <= 1 + 1e-11 and SBP bdry eigs = [-1, -1] across l=2,3 axial+polar, N=48,64 (Nt=2N+7)
+  [PASS] M3 :: exact_flux_trace_inequality_100pct_steps | ||v(tau)||_E0^2 + ||dhdot||_L2^2 + ||dpsi_H||_L2^2 <= I(tau)^2 for 100% of steps & epsilons
+  [PASS] M3 :: explicit_Linf_and_L2_strain_bounds | |h_eps - h_0| <= sqrt(tau) I(tau) and ||h_eps - h_0||_L2 <= (2T/pi) I(T) verified
+  [PASS] M3 :: horizon_redshift_dpsi_L2_boundedness | sup ||d_sigma psi_eps||_L2 (l=2 eps=0.05 N=64): axial=2.0254, polar=2.0018
+  [PASS] M3 :: non_asymptotic_O_eps2_mismatch_bounds_news_and_strain | l=2 N=64 slopes: axial(news=1.9839, strain=1.9861), polar(news=2.0044, strain=2.0007)
+  [PASS] M3 :: band_limited_plancherel_corollary_and_I_tau_saturation | axial eps=0.05: M_strain_band(w>=0.20)=0.2255<1, (w>=0.15)=0.3556<1, I(60)/I(120)=0.9898, E_int[u(0)]=2.2561
+  [PASS] M3 :: multi_resolution_N48_vs_N64_convergence | max rel diffs (N48 vs N64): l2_axial=1.75e-08, l2_polar=1.46e-08, l3_axial=2.01e-08, l3_polar=1.68e-08
+  [PASS] M3 :: isospectrality_breaking_vs_ringdown_stability | l=2 eps=0.05: |w0(+) - w0(-)|/|w0| = 0.0611 (>5%), while M_strain(axial)=2.4825e-03, M_strain(polar)=9.3808e-04
+
+==============================================================================
+M4: UHP vs. LHP Resolvent Grid Convergence & Weak Galerkin Structured Scaling
+==============================================================================
+  [PASS] M4 :: uhp_resolvent_strict_bound_and_N_convergence | axial eps=0.05 at 0.37+0.25i (bound 4.000): N=32..80 = [3.903082, 3.930181, 3.945139, 3.955365]
+  [PASS] M4 :: lhp_resolvent_exponential_divergence_and_quad_weighted_horizon_loc | axial eps=0.05 at 1.50-1.20i: N=32..80 = ['4.79e+06', '1.99e+08', '4.94e+09', '2.70e+11'], quad-weighted energy frac(sigma>=0.85)=0.9732 (kinetic=0.9808)
+  [PASS] M4 :: continuum_structured_bound_vs_sqrtNc_HS_scaling_galerkin | Galerkin cs_op_norm=[0.011215, 0.011234, 0.011241, 0.011244] <= 0.01125, HS slope=0.4917 (~0.5), pot_drift=5.90e-13, I_T40_drift=7.72e-13
+
+==============================================================================
+VERIFICATION SUMMARY
+==============================================================================
+  Total assertions: 41 | Passed: 41 | Failed: 0 | Skipped: 0
+  Wrote deterministic JSON: verification_results.json
